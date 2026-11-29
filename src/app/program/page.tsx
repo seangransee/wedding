@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { EB_Garamond } from "next/font/google";
 import { readFileSync } from "fs";
 import path from "path";
+import { programSerif } from "@/fonts";
 import { parseProgram } from "@/lib/program";
 import { ProgramTimeline } from "./program-timeline";
 import "./program.css";
@@ -20,18 +20,11 @@ export const viewport: Viewport = {
   ],
 };
 
-const bodySerif = EB_Garamond({
-  variable: "--font-program-body",
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
-  subsets: ["latin"],
-});
-
 export default function ProgramPage() {
   const items = parseProgram(readFileSync(path.join(process.cwd(), "content", "program.md"), "utf8"));
 
   return (
-    <main className={`program-page ${bodySerif.variable}`}>
+    <main className={`program-page ${programSerif.variable}`}>
       <div className="program-sheet">
         <header className="program-header">
           <p className="program-eyebrow">The wedding of</p>
