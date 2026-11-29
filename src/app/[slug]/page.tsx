@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getGuestPageData } from "@/lib/db";
+import { getGuestPageData, listShowerbagInvitees } from "@/lib/db";
 import { EMPTY_MAILING_ADDRESS } from "@/lib/mailing-address";
 import { WEDDING_DETAILS } from "../wedding-details";
 import { WeddingPageShell } from "../wedding-page-shell";
@@ -86,6 +86,18 @@ export default async function GuestPage({ params }: PageProps) {
   );
   const hasCompletedRsvp = data.rsvp?.status === "yes" && rsvpDetailsComplete;
 
+  // Showerbag shows only to invitations with something typed in the admin Showerbag column.
+  // Parties of more than one (attending count once they say yes, otherwise max guests)
+  // also see "<first word> only", e.g. "Alec Bronder" -> "Alec only".
+  const showerbagName = data.guest.showerbag.trim();
+  const partySize = data.rsvp?.status === "yes" ? (data.rsvp.attendingCount ?? 0) : data.guest.guestCount;
+  const showerbag = showerbagName
+    ? {
+        invitees: await listShowerbagInvitees(),
+        onlyLabel: partySize > 1 ? `${showerbagName.split(/\s+/)[0]} only` : null,
+      }
+    : null;
+
   return (
     <WeddingPageShell
       calendarWebsiteUrl={new URL(slug, WEDDING_DETAILS.websiteUrl).toString()}
@@ -95,6 +107,7 @@ export default async function GuestPage({ params }: PageProps) {
       showFridayWelcome={data.guest.friDin}
       showRehearsal={data.guest.reh}
       showGiard={data.guest.giard}
+      showerbag={showerbag}
       scheduleFirst={data.rsvp?.status === "no" || hasCompletedRsvp}
       hasCompletedRsvp={hasCompletedRsvp}
       guestSlug={slug}

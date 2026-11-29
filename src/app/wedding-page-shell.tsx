@@ -4,7 +4,7 @@ import { MarkdownContent } from "./markdown-content";
 import { getWeddingCalendarUrl, WEDDING_DETAILS } from "./wedding-details";
 import { PhotosSection } from "./photos-section";
 import { RegistrySection } from "./registry-section";
-import { ScheduleSection } from "./schedule-section";
+import { ScheduleSection, type ShowerbagSchedule } from "./schedule-section";
 import { WeddingPageLayout } from "./wedding-page-layout";
 import { WeddingPartySection } from "./wedding-party-section";
 
@@ -20,6 +20,7 @@ type WeddingPageShellProps = {
   showFridayWelcome?: boolean;
   showRehearsal?: boolean;
   showGiard?: boolean;
+  showerbag?: ShowerbagSchedule | null;
   scheduleFirst?: boolean;
   hasCompletedRsvp?: boolean;
   guestSlug?: string;
@@ -94,6 +95,7 @@ export async function WeddingPageShell({
   showFridayWelcome = false,
   showRehearsal = false,
   showGiard = false,
+  showerbag = null,
   scheduleFirst = false,
   hasCompletedRsvp = false,
   guestSlug,
@@ -117,6 +119,7 @@ export async function WeddingPageShell({
             showFridayWelcome={showFridayWelcome}
             showRehearsal={showRehearsal}
             showGiard={showGiard}
+            showerbag={showerbag}
             calendarWebsiteUrl={calendarWebsiteUrl}
           />
         }

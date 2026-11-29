@@ -21,6 +21,7 @@ import {
   updateGuestPhoneNumber,
   updateGuestReh,
   updateGuestGiard,
+  updateGuestShowerbag,
   updateGuestSlug,
 } from "@/lib/db";
 import { isValidSlug, slugify } from "@/lib/slug";
@@ -284,6 +285,36 @@ export async function setGiard(
   revalidatePath("/admin");
   revalidatePath(`/${updated.slug}`);
   return { ok: true, message: giard ? "Giard on." : "Giard off." };
+}
+
+const SHOWERBAG_MAX_LENGTH = 80;
+
+export async function editGuestShowerbag(
+  _previousState: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  await requireAdmin();
+
+  const guestId = Number(formData.get("guestId"));
+  const showerbag = String(formData.get("showerbag") ?? "").trim();
+
+  if (!Number.isInteger(guestId) || guestId < 1) {
+    return { ok: false, message: "Guest id is invalid." };
+  }
+
+  if (showerbag.length > SHOWERBAG_MAX_LENGTH) {
+    return { ok: false, message: `Showerbag must be ${SHOWERBAG_MAX_LENGTH} characters or fewer.` };
+  }
+
+  const updated = await updateGuestShowerbag(guestId, showerbag);
+
+  if (!updated) {
+    return { ok: false, message: "Guest was not found." };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath(`/${updated.slug}`);
+  return { ok: true, message: showerbag ? "Showerbag saved." : "Showerbag cleared." };
 }
 
 export async function editGuestName(

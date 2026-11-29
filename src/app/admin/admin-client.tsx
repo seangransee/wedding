@@ -25,6 +25,7 @@ import {
   editGuestEmailAddress,
   editGuestName,
   editGuestNotes,
+  editGuestShowerbag,
   editGuestPhoneNumber,
   editGuestSlug,
   loginAdmin,
@@ -102,7 +103,7 @@ export function IncompleteSection({
 export type AdminSortKey = "default" | "name" | "max" | "invite" | "rsvp" | "attending" | "friDin" | "reh" | "fuckYes";
 export type AdminSortDirection = "asc" | "desc";
 
-type EditableColumnKey = "name" | "slug" | "notes" | "phoneNumber" | "emailAddress" | "guestCount";
+type EditableColumnKey = "name" | "slug" | "notes" | "showerbag" | "phoneNumber" | "emailAddress" | "guestCount";
 
 const INVITATION_BASE_URL = "https://sexiwedding.com";
 
@@ -144,6 +145,7 @@ const BASE_COLUMN_WIDTHS = {
   actions: 100,
   friDin: 78,
   reh: 104,
+  showerbag: 130,
   fuckYes: 82,
 };
 
@@ -1224,6 +1226,13 @@ async function saveCellChange(
     }));
   }
 
+  if (columnKey === "showerbag") {
+    return editGuestShowerbag(initialState, makeFormData({
+      guestId: previousRow.id,
+      showerbag: nextRow.showerbag,
+    }));
+  }
+
   if (columnKey === "phoneNumber") {
     return editGuestPhoneNumber(initialState, makeFormData({
       guestId: previousRow.id,
@@ -1534,6 +1543,15 @@ export function GuestTable({
           renderCell: GiardCell,
         } satisfies Column<GuestWithRsvp>]
       : []),
+    {
+      key: "showerbag",
+      name: "Showerbag",
+      width: columnWidths.showerbag,
+      minWidth: 110,
+      resizable: true,
+      editable: true,
+      renderEditCell: SpreadsheetTextEditor,
+    },
     {
       key: "notes",
       name: "Notes",

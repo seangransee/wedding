@@ -43,6 +43,7 @@ export type Guest = {
   friDin: boolean;
   reh: boolean;
   giard: boolean;
+  showerbag: string;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
@@ -118,6 +119,7 @@ type GuestRow = {
   fri_din: boolean;
   reh: boolean;
   giard: boolean;
+  showerbag: string;
   sort_order: number;
   created_at: string;
   updated_at: string;
@@ -290,6 +292,7 @@ function toGuest(row: GuestRow): Guest {
     friDin: row.fri_din,
     reh: row.reh,
     giard: row.giard,
+    showerbag: row.showerbag ?? "",
     sortOrder: row.sort_order,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -500,7 +503,7 @@ export async function guestSlugExists(slug: string) {
 
 export async function getGuestBySlug(slug: string) {
   const rows = (await sql().query(
-    `SELECT id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, reh, giard, sort_order, created_at, updated_at
+    `SELECT id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, reh, giard, showerbag, sort_order, created_at, updated_at
      FROM wedding_guests
      WHERE slug = $1`,
     [slug],
@@ -528,7 +531,7 @@ export async function createGuest(input: {
        $6,
        COALESCE((SELECT max(sort_order) + 1 FROM wedding_guests), 1)
      )
-     RETURNING id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, reh, giard, sort_order, created_at, updated_at`,
+     RETURNING id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, reh, giard, showerbag, sort_order, created_at, updated_at`,
     [input.name, input.notes, input.phoneNumber, input.emailAddress, input.slug, input.guestCount],
   )) as GuestRow[];
 
@@ -655,6 +658,31 @@ export async function updateGuestGiard(id: number, giard: boolean) {
      WHERE id = $1
      RETURNING slug`,
     [id, giard],
+  )) as Array<{ slug: string }>;
+
+  return rows[0] ?? null;
+}
+
+// Everyone on the Showerbag list, in guest order, as typed in the admin Showerbag column.
+export async function listShowerbagInvitees(): Promise<string[]> {
+  const rows = (await sql().query(
+    `SELECT btrim(showerbag) AS showerbag
+     FROM wedding_guests
+     WHERE btrim(showerbag) <> ''
+     ORDER BY sort_order ASC, id ASC`,
+  )) as Array<{ showerbag: string }>;
+
+  return rows.map((row) => row.showerbag);
+}
+
+export async function updateGuestShowerbag(id: number, showerbag: string) {
+  const rows = (await sql().query(
+    `UPDATE wedding_guests
+     SET showerbag = $2,
+         updated_at = now()
+     WHERE id = $1
+     RETURNING slug`,
+    [id, showerbag],
   )) as Array<{ slug: string }>;
 
   return rows[0] ?? null;
@@ -796,6 +824,7 @@ export async function listGuestsWithRsvps(): Promise<GuestWithRsvp[]> {
        g.fri_din,
        g.reh,
        g.giard,
+       g.showerbag,
        g.sort_order,
        g.created_at,
        g.updated_at,

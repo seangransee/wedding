@@ -1,7 +1,12 @@
 import { Fragment } from "react";
 import { CalendarPlus } from "lucide-react";
 import { InlineMarkdown, readScheduleDay, type ScheduleEvent } from "./markdown-content";
-import { getRehearsalCalendarUrl, getWeddingCalendarUrl, getWelcomePartyCalendarUrl } from "./wedding-details";
+import {
+  getRehearsalCalendarUrl,
+  getShowerbagCalendarUrl,
+  getWeddingCalendarUrl,
+  getWelcomePartyCalendarUrl,
+} from "./wedding-details";
 
 type ScheduleSource = {
   fileName: string;
@@ -79,15 +84,38 @@ function ScheduleEventCard({ event }: { event: ScheduleEventWithCalendar }) {
 const GIARD_EVENT_TITLE = "Ceremony & Reception";
 const GIARD_DETAIL = "BYO Giard";
 
+// The Showerbag card lists everyone on the admin's Showerbag list, plus an
+// "<first name> only" line for invitations with more than one guest.
+export type ShowerbagSchedule = {
+  invitees: string[];
+  onlyLabel: string | null;
+};
+
+const SHOWERBAG_EVENT_TITLE = "Showerbag";
+
+// Non-breaking spaces keep each name on one line when the list wraps.
+function keepNameTogether(name: string) {
+  return name.replace(/\s+/g, "\u00a0");
+}
+
+function showerbagDetails(showerbag: ShowerbagSchedule) {
+  return [
+    ...(showerbag.invitees.length > 0 ? [`Invited: ${showerbag.invitees.map(keepNameTogether).join(", ")}`] : []),
+    ...(showerbag.onlyLabel ? [showerbag.onlyLabel] : []),
+  ];
+}
+
 export function ScheduleSection({
   showFridayWelcome,
   showRehearsal,
   showGiard = false,
+  showerbag = null,
   calendarWebsiteUrl,
 }: {
   showFridayWelcome: boolean;
   showRehearsal: boolean;
   showGiard?: boolean;
+  showerbag?: ShowerbagSchedule | null;
   calendarWebsiteUrl: string;
 }) {
   const websiteUrl = calendarWebsiteUrl;
@@ -99,18 +127,25 @@ export function ScheduleSection({
       ...(showFridayWelcome
         ? [{ fileName: "schedule-friday.md", calendarHref: getWelcomePartyCalendarUrl({ websiteUrl }) }]
         : []),
+      ...(showerbag
+        ? [{ fileName: "schedule-showerbag.md", calendarHref: getShowerbagCalendarUrl({ websiteUrl }) }]
+        : []),
     ],
     [{ fileName: "schedule.md", calendarHref: getWeddingCalendarUrl({ websiteUrl }) }],
-  ]).map((day) =>
-    showGiard
-      ? {
-          ...day,
-          events: day.events.map((event) =>
-            event.title === GIARD_EVENT_TITLE ? { ...event, details: [...event.details, GIARD_DETAIL] } : event,
-          ),
-        }
-      : day,
-  );
+  ]).map((day) => ({
+    ...day,
+    events: day.events.map((event) => {
+      if (showGiard && event.title === GIARD_EVENT_TITLE) {
+        return { ...event, details: [...event.details, GIARD_DETAIL] };
+      }
+
+      if (showerbag && event.title === SHOWERBAG_EVENT_TITLE) {
+        return { ...event, details: [...event.details, ...showerbagDetails(showerbag)] };
+      }
+
+      return event;
+    }),
+  }));
 
   return (
     <section
