@@ -7,10 +7,12 @@ import {
   getWeddingCalendarUrl,
   getWelcomePartyCalendarUrl,
 } from "./wedding-details";
+import { getWeddingPartyInvitation } from "./wedding-party-invitations";
 
 type ScheduleSource = {
   fileName: string;
-  calendarHref: string;
+  // Omitted for events without an Add to calendar pill.
+  calendarHref?: string;
 };
 
 // `footnote` is small print under the Add to calendar pill (the Showerbag guest list).
@@ -82,20 +84,14 @@ function ScheduleEventCard({ event }: { event: ScheduleEventWithCalendar }) {
   );
 }
 
-// Wedding party invitations (Rehearsal checked in admin) name who each Friday event is for:
-// the member alone for the rehearsal and the whole party for the welcome party, each as the
-// first detail line under the title. Keyed by invitation slug; other rehearsal invitations
-// (family, officiant) get no extra line.
-const REHEARSAL_EVENT_TITLE = "Wedding Rehearsal";
-const WELCOME_PARTY_EVENT_TITLE = "Welcome Party";
-const WEDDING_PARTY_FRIDAY_LABELS: Record<string, { rehearsal: string; welcomeParty: string }> = {
-  "andrew-and-liz": { rehearsal: "Andrew only", welcomeParty: "Andrew and Liz" },
-  "no-yee-allowed": { rehearsal: "Melissa only", welcomeParty: "Melissa and Taylor" },
-  potato: { rehearsal: "Mark only", welcomeParty: "Mark and Daniella" },
-  "natalie-and-cameron": { rehearsal: "Natalie only", welcomeParty: "Natalie and Cameron" },
-  daddy: { rehearsal: "Alec only", welcomeParty: "Alec and Maria" },
-  "alanna-and-yuri": { rehearsal: "Alanna only", welcomeParty: "Alanna and Yuri" },
-};
+// Wedding party invitations (see wedding-party-invitations.ts) name who each event is for:
+// the member alone ("Alec only") on the rehearsal and the groomsmen's Saturday events, and the
+// whole party ("Alec and Maria") on the welcome party and the ceremony, each as the first detail line under the
+// title. Other rehearsal invitations (family, officiant) get no extra line.
+// Events that name everyone on the invitation.
+const PARTY_EVENT_TITLES = new Set(["Welcome Party", "Ceremony & Reception"]);
+// Events that name the wedding party member alone: the rehearsal plus the groomsmen's Saturday events.
+const MEMBER_ONLY_EVENT_TITLES = new Set(["Wedding Rehearsal", "Surprise Activity", "Getting dressed and photos"]);
 
 // Shown under the ceremony's dress code line for invitations with the admin's Giard flag.
 const GIARD_EVENT_TITLE = "Ceremony & Reception";
@@ -137,7 +133,8 @@ export function ScheduleSection({
   calendarWebsiteUrl: string;
 }) {
   const websiteUrl = calendarWebsiteUrl;
-  const fridayLabels = guestSlug ? WEDDING_PARTY_FRIDAY_LABELS[guestSlug] : undefined;
+  const weddingParty = getWeddingPartyInvitation(guestSlug);
+  const isGroomsman = weddingParty?.groomsman === true;
   const days = buildScheduleDays([
     [
       ...(showRehearsal
@@ -150,16 +147,22 @@ export function ScheduleSection({
         ? [{ fileName: "schedule-showerbag.md", calendarHref: getShowerbagCalendarUrl({ websiteUrl }) }]
         : []),
     ],
-    [{ fileName: "schedule.md", calendarHref: getWeddingCalendarUrl({ websiteUrl }) }],
+    [
+      // Groomsmen-only Saturday events, with no calendar links.
+      ...(isGroomsman
+        ? [{ fileName: "schedule-surprise-activity.md" }, { fileName: "schedule-getting-dressed.md" }]
+        : []),
+      { fileName: "schedule.md", calendarHref: getWeddingCalendarUrl({ websiteUrl }) },
+    ],
   ]).map((day) => ({
     ...day,
     events: day.events.map((event) => {
-      if (fridayLabels && event.title === REHEARSAL_EVENT_TITLE) {
-        return { ...event, details: [fridayLabels.rehearsal, ...event.details] };
+      if (weddingParty && MEMBER_ONLY_EVENT_TITLES.has(event.title)) {
+        return { ...event, details: [weddingParty.only, ...event.details] };
       }
 
-      if (fridayLabels && event.title === WELCOME_PARTY_EVENT_TITLE) {
-        return { ...event, details: [fridayLabels.welcomeParty, ...event.details] };
+      if (weddingParty && PARTY_EVENT_TITLES.has(event.title)) {
+        event = { ...event, details: [weddingParty.party, ...event.details] };
       }
 
       if (showGiard && event.title === GIARD_EVENT_TITLE) {

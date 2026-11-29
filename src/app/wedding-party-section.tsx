@@ -1,4 +1,5 @@
 import { InlineMarkdown, readWeddingParty } from "./markdown-content";
+import { isGroomsmanInvitation } from "./wedding-party-invitations";
 
 function initials(name: string) {
   return name
@@ -9,18 +10,11 @@ function initials(name: string) {
     .join("");
 }
 
-// Andrew, Mark, and Alec's invitations see the groomsmen-only photos.
-const GROOMSMEN_INVITATION_SLUGS = new Set([
-  "andrew-and-liz",
-  "potato",
-  "daddy",
-]);
 
 export function WeddingPartySection({ guestSlug }: { guestSlug?: string }) {
   const { heading, members } = readWeddingParty("wedding-party.md");
-  const isGroomsman = guestSlug
-    ? GROOMSMEN_INVITATION_SLUGS.has(guestSlug)
-    : false;
+  // Groomsmen's invitations (Andrew, Mark, Alec) see the groomsmen-only photos.
+  const isGroomsman = isGroomsmanInvitation(guestSlug);
 
   return (
     <section
