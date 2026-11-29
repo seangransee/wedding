@@ -22,7 +22,7 @@ Set 1
 
 ![Rod Tuffcurls and the Bench Press](/program/rod-tuffcurls.webp)
 
-### Intermission and Tacos
+### Intermission & Tacos
 10:00 pm
 
 ### Rod Tuffcurls and the Bench Press
