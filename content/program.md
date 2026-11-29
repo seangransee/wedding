@@ -25,6 +25,8 @@ Set 1
 ### Intermission & Tacos
 10:00 pm
 
+Taco bar with slow-roasted pork shoulder, cilantro crema, lime, avocado, queso fresco, roasted vegetables, and corn & flour tortillas.
+
 ### Rod Tuffcurls and the Bench Press
 10:30 pm
 Set 2
