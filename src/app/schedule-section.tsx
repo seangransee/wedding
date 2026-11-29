@@ -98,7 +98,7 @@ const GIARD_EVENT_TITLE = "Ceremony & Reception";
 const GIARD_DETAIL = "BYO Giard";
 
 // The Showerbag card adds a "<first name> only" line for invitations with more than one
-// guest, then a "Drinking not required" line, and lists everyone on the admin's Showerbag list in small print under the calendar link.
+// guest, then a "Drinking optional. Nudity required." line, and lists everyone on the admin's Showerbag list in small print under the calendar link.
 export type ShowerbagSchedule = {
   invitees: string[];
   onlyLabel: string | null;
@@ -106,7 +106,7 @@ export type ShowerbagSchedule = {
 
 const SHOWERBAG_EVENT_TITLE = "Showerbag";
 // Always the last detail line on the Showerbag card, under any "<first name> only" line.
-const SHOWERBAG_DRINKING_DETAIL = "Drinking not required";
+const SHOWERBAG_DRINKING_DETAIL = "Drinking optional. Nudity required.";
 
 // Non-breaking spaces keep each name on one line when the list wraps.
 function keepNameTogether(name: string) {
