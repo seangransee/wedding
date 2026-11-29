@@ -101,7 +101,7 @@ export function IncompleteSection({
   );
 }
 
-export type AdminSortKey = "default" | "name" | "max" | "invite" | "rsvp" | "attending" | "friDin" | "reh" | "fuckYes";
+export type AdminSortKey = "default" | "name" | "max" | "invite" | "rsvp" | "attending" | "friDin" | "reh" | "fuckYes" | "giard" | "groomsmenPhotos" | "showerbag";
 export type AdminSortDirection = "asc" | "desc";
 
 type EditableColumnKey = "name" | "slug" | "notes" | "showerbag" | "phoneNumber" | "emailAddress" | "guestCount";
@@ -117,6 +117,9 @@ const SORT_KEY_TO_COLUMN_KEY: Record<Exclude<AdminSortKey, "default">, string> =
   friDin: "friDin",
   reh: "reh",
   fuckYes: "fuckYes",
+  giard: "giard",
+  groomsmenPhotos: "groomsmenPhotos",
+  showerbag: "showerbag",
 };
 
 const COLUMN_KEY_TO_SORT_KEY: Record<string, Exclude<AdminSortKey, "default">> = {
@@ -128,6 +131,9 @@ const COLUMN_KEY_TO_SORT_KEY: Record<string, Exclude<AdminSortKey, "default">> =
   friDin: "friDin",
   reh: "reh",
   fuckYes: "fuckYes",
+  giard: "giard",
+  groomsmenPhotos: "groomsmenPhotos",
+  showerbag: "showerbag",
 };
 
 const BASE_COLUMN_WIDTHS = {
@@ -1525,6 +1531,7 @@ export function GuestTable({
       width: GIARD_COLUMN_WIDTH,
       minWidth: 64,
       resizable: true,
+      sortable: true,
       renderCell: GiardCell,
     },
     {
@@ -1533,6 +1540,7 @@ export function GuestTable({
       width: GROOMSMEN_PHOTOS_COLUMN_WIDTH,
       minWidth: 96,
       resizable: true,
+      sortable: true,
       renderCell: GroomsmenPhotosCell,
     },
     {
@@ -1540,6 +1548,7 @@ export function GuestTable({
       name: "Showerbag",
       width: columnWidths.showerbag,
       minWidth: 110,
+      sortable: true,
       resizable: true,
       editable: true,
       renderEditCell: SpreadsheetTextEditor,
