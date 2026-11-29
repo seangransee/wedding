@@ -22,5 +22,5 @@
 ### Rod Tuffcurls and the Bench Press - Set 2
 10:30 pm
 
-### Last Dance
-11:55 pm
+### The Night Concludes
+12:00 am
