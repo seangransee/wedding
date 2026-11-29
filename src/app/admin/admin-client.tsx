@@ -35,6 +35,7 @@ import {
   setInviteSent,
   setReh,
   setGiard,
+  setGroomsmenPhotos,
   type AdminActionState,
 } from "./actions";
 
@@ -821,7 +822,7 @@ function GuestFlagToggle({
 }: {
   guestId: number;
   value: boolean;
-  field: "friDin" | "reh" | "giard";
+  field: "friDin" | "reh" | "giard" | "groomsmenPhotos";
   label: string;
   action: (state: AdminActionState, formData: FormData) => Promise<AdminActionState>;
 }) {
@@ -1135,7 +1136,23 @@ function GiardCell({ row }: RenderCellProps<GuestWithRsvp>) {
   return <GuestFlagToggle guestId={row.id} value={row.giard} field="giard" label="Giard" action={setGiard} />;
 }
 
+function GroomsmenPhotosCell({ row }: RenderCellProps<GuestWithRsvp>) {
+  return (
+    <GuestFlagToggle
+      guestId={row.id}
+      value={row.groomsmenPhotos}
+      field="groomsmenPhotos"
+      label="Groomsmen photos"
+      action={setGroomsmenPhotos}
+    />
+  );
+}
+
 const GIARD_COLUMN_WIDTH = 70;
+const GROOMSMEN_PHOTOS_COLUMN_WIDTH = 176;
+// Giard, Groomsmen photos and Showerbag hide behind the "Open stupid columns" toggle.
+const STUPID_COLUMN_KEYS = new Set(["giard", "groomsmenPhotos", "showerbag"]);
+const STUPID_COLUMNS_STORAGE_KEY = "admin-stupid-columns-open";
 
 function makeFormData(values: Record<string, string | number | boolean>) {
   const formData = new FormData();
@@ -1254,6 +1271,19 @@ export function GuestTable({
   }, []);
 
   const [flagFilter, setFlagFilter] = useState<"all" | "friDin" | "reh">("all");
+  const [stupidColumnsOpen, setStupidColumnsOpen] = useState(false);
+
+  useEffect(() => {
+    setStupidColumnsOpen(window.localStorage.getItem(STUPID_COLUMNS_STORAGE_KEY) === "true");
+  }, []);
+
+  function toggleStupidColumns() {
+    setStupidColumnsOpen((current) => {
+      const next = !current;
+      window.localStorage.setItem(STUPID_COLUMNS_STORAGE_KEY, String(next));
+      return next;
+    });
+  }
   const queryTokens = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return normalized ? normalized.split(/\s+/) : [];
@@ -1337,11 +1367,15 @@ export function GuestTable({
   }, [isDefaultSort]);
 
   const columnWidths = useMemo(
-    () => getExpandedColumnWidths(gridWidth - GIARD_COLUMN_WIDTH),
-    [gridWidth],
+    () => getExpandedColumnWidths(
+      stupidColumnsOpen
+        ? gridWidth - GIARD_COLUMN_WIDTH - GROOMSMEN_PHOTOS_COLUMN_WIDTH
+        : gridWidth + BASE_COLUMN_WIDTHS.showerbag,
+    ),
+    [gridWidth, stupidColumnsOpen],
   );
 
-  const columns = useMemo<Column<GuestWithRsvp>[]>(() => [
+  const allColumns = useMemo<Column<GuestWithRsvp>[]>(() => [
     {
       key: "rowNumber",
       name: "",
@@ -1494,6 +1528,14 @@ export function GuestTable({
       renderCell: GiardCell,
     },
     {
+      key: "groomsmenPhotos",
+      name: "Groomsmen photos",
+      width: GROOMSMEN_PHOTOS_COLUMN_WIDTH,
+      minWidth: 96,
+      resizable: true,
+      renderCell: GroomsmenPhotosCell,
+    },
+    {
       key: "showerbag",
       name: "Showerbag",
       width: columnWidths.showerbag,
@@ -1566,6 +1608,11 @@ export function GuestTable({
       renderCell: FuckYesCell,
     },
   ], [canReorder, columnWidths, draggedGuestId, handleDefaultSort, handleRowDrop, isDefaultSort, isSaving]);
+
+  const columns = useMemo(
+    () => stupidColumnsOpen ? allColumns : allColumns.filter((column) => !STUPID_COLUMN_KEYS.has(column.key)),
+    [allColumns, stupidColumnsOpen],
+  );
 
   function handleRowsChange(
     nextVisibleRows: GuestWithRsvp[],
@@ -1684,6 +1731,19 @@ export function GuestTable({
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          aria-pressed={stupidColumnsOpen}
+          onClick={toggleStupidColumns}
+          className={clsx(
+            "inline-flex min-h-8 items-center self-start border px-2.5 text-xs font-semibold uppercase tracking-[0.08em] transition sm:self-auto",
+            stupidColumnsOpen
+              ? "border-[#be185d] bg-[#be185d] text-white hover:bg-[#9d174d]"
+              : "border-[#df7fa3] bg-[#fff8fb] text-[#7a1239] hover:border-[#be185d] hover:bg-[#ffe0ec]",
+          )}
+        >
+          {stupidColumnsOpen ? "Close stupid columns" : "Open stupid columns"}
+        </button>
         {isFiltering ? (
           <div className="flex items-center gap-2 text-xs font-semibold text-[#7a1239]">
             <span className="tabular-nums" role="status" aria-live="polite">

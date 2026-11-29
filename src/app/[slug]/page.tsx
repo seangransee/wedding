@@ -107,6 +107,7 @@ export default async function GuestPage({ params }: PageProps) {
       showFridayWelcome={data.guest.friDin}
       showRehearsal={data.guest.reh}
       showGiard={data.guest.giard}
+      showGroomsmenPhotos={data.guest.groomsmenPhotos}
       showerbag={showerbag}
       scheduleFirst={data.rsvp?.status === "no" || hasCompletedRsvp}
       hasCompletedRsvp={hasCompletedRsvp}

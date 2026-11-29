@@ -20,6 +20,7 @@ type WeddingPageShellProps = {
   showFridayWelcome?: boolean;
   showRehearsal?: boolean;
   showGiard?: boolean;
+  showGroomsmenPhotos?: boolean;
   showerbag?: ShowerbagSchedule | null;
   scheduleFirst?: boolean;
   hasCompletedRsvp?: boolean;
@@ -95,6 +96,7 @@ export async function WeddingPageShell({
   showFridayWelcome = false,
   showRehearsal = false,
   showGiard = false,
+  showGroomsmenPhotos = false,
   showerbag = null,
   scheduleFirst = false,
   hasCompletedRsvp = false,
@@ -144,7 +146,7 @@ export async function WeddingPageShell({
             lockedBlocks={!showHotelBlocks}
           />
         }
-        weddingParty={<WeddingPartySection guestSlug={guestSlug} />}
+        weddingParty={<WeddingPartySection showGroomsmenPhotos={showGroomsmenPhotos} />}
         ourStory={<MarkdownContent id="our-story" fileName="our-story.md" styleEmojis />}
         photos={<PhotosSection photos={photos} />}
       />

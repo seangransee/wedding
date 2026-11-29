@@ -43,6 +43,7 @@ export type Guest = {
   friDin: boolean;
   reh: boolean;
   giard: boolean;
+  groomsmenPhotos: boolean;
   showerbag: string;
   sortOrder: number;
   createdAt: string;
@@ -119,6 +120,7 @@ type GuestRow = {
   fri_din: boolean;
   reh: boolean;
   giard: boolean;
+  groomsmen_photos: boolean;
   showerbag: string;
   sort_order: number;
   created_at: string;
@@ -292,6 +294,7 @@ function toGuest(row: GuestRow): Guest {
     friDin: row.fri_din,
     reh: row.reh,
     giard: row.giard,
+    groomsmenPhotos: row.groomsmen_photos,
     showerbag: row.showerbag ?? "",
     sortOrder: row.sort_order,
     createdAt: row.created_at,
@@ -503,7 +506,7 @@ export async function guestSlugExists(slug: string) {
 
 export async function getGuestBySlug(slug: string) {
   const rows = (await sql().query(
-    `SELECT id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, reh, giard, showerbag, sort_order, created_at, updated_at
+    `SELECT id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, reh, giard, groomsmen_photos, showerbag, sort_order, created_at, updated_at
      FROM wedding_guests
      WHERE slug = $1`,
     [slug],
@@ -531,7 +534,7 @@ export async function createGuest(input: {
        $6,
        COALESCE((SELECT max(sort_order) + 1 FROM wedding_guests), 1)
      )
-     RETURNING id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, reh, giard, showerbag, sort_order, created_at, updated_at`,
+     RETURNING id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, reh, giard, groomsmen_photos, showerbag, sort_order, created_at, updated_at`,
     [input.name, input.notes, input.phoneNumber, input.emailAddress, input.slug, input.guestCount],
   )) as GuestRow[];
 
@@ -658,6 +661,19 @@ export async function updateGuestGiard(id: number, giard: boolean) {
      WHERE id = $1
      RETURNING slug`,
     [id, giard],
+  )) as Array<{ slug: string }>;
+
+  return rows[0] ?? null;
+}
+
+export async function updateGuestGroomsmenPhotos(id: number, groomsmenPhotos: boolean) {
+  const rows = (await sql().query(
+    `UPDATE wedding_guests
+     SET groomsmen_photos = $2,
+         updated_at = now()
+     WHERE id = $1
+     RETURNING slug`,
+    [id, groomsmenPhotos],
   )) as Array<{ slug: string }>;
 
   return rows[0] ?? null;
@@ -825,6 +841,7 @@ export async function listGuestsWithRsvps(): Promise<GuestWithRsvp[]> {
        g.fri_din,
        g.reh,
        g.giard,
+       g.groomsmen_photos,
        g.showerbag,
        g.sort_order,
        g.created_at,

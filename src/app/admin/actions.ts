@@ -21,6 +21,7 @@ import {
   updateGuestPhoneNumber,
   updateGuestReh,
   updateGuestGiard,
+  updateGuestGroomsmenPhotos,
   updateGuestShowerbag,
   updateGuestSlug,
 } from "@/lib/db";
@@ -285,6 +286,30 @@ export async function setGiard(
   revalidatePath("/admin");
   revalidatePath(`/${updated.slug}`);
   return { ok: true, message: giard ? "Giard on." : "Giard off." };
+}
+
+export async function setGroomsmenPhotos(
+  _previousState: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  await requireAdmin();
+
+  const guestId = Number(formData.get("guestId"));
+  const groomsmenPhotos = String(formData.get("groomsmenPhotos") ?? "") === "true";
+
+  if (!Number.isInteger(guestId) || guestId < 1) {
+    return { ok: false, message: "Guest id is invalid." };
+  }
+
+  const updated = await updateGuestGroomsmenPhotos(guestId, groomsmenPhotos);
+
+  if (!updated) {
+    return { ok: false, message: "Guest was not found." };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath(`/${updated.slug}`);
+  return { ok: true, message: groomsmenPhotos ? "Groomsmen photos on." : "Groomsmen photos off." };
 }
 
 const SHOWERBAG_MAX_LENGTH = 80;

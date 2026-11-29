@@ -1,6 +1,7 @@
 // Wedding party members' invitations, keyed by slug. `only` names the member alone (events
 // their partner isn't part of) and `party` names everyone on the invitation. Groomsmen see the
-// groomsmen-only Wedding Party photos and the Saturday groomsmen events.
+// Saturday groomsmen events. (Groomsmen-only Wedding Party photos follow the admin
+// `groomsmen_photos` flag instead.)
 type WeddingPartyInvitation = {
   only: string;
   party: string;
@@ -18,8 +19,4 @@ const WEDDING_PARTY_INVITATIONS: Record<string, WeddingPartyInvitation> = {
 
 export function getWeddingPartyInvitation(guestSlug: string | undefined) {
   return guestSlug ? WEDDING_PARTY_INVITATIONS[guestSlug] : undefined;
-}
-
-export function isGroomsmanInvitation(guestSlug: string | undefined) {
-  return getWeddingPartyInvitation(guestSlug)?.groomsman === true;
 }
