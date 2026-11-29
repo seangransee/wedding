@@ -120,6 +120,7 @@ export async function WeddingPageShell({
             showRehearsal={showRehearsal}
             showGiard={showGiard}
             showerbag={showerbag}
+            guestSlug={guestSlug}
             calendarWebsiteUrl={calendarWebsiteUrl}
           />
         }

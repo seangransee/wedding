@@ -82,6 +82,22 @@ function ScheduleEventCard({ event }: { event: ScheduleEventWithCalendar }) {
   );
 }
 
+// Wedding party invitations (Rehearsal checked in admin) name who each Friday event is for:
+// the member alone for the rehearsal, replacing the generic "Wedding party only" line, and the
+// whole party for the welcome party. Keyed by invitation slug; other invitations keep the
+// Markdown copy as written.
+const REHEARSAL_EVENT_TITLE = "Wedding Rehearsal";
+const WELCOME_PARTY_EVENT_TITLE = "Welcome Party";
+const GENERIC_REHEARSAL_DETAIL = "Wedding party only";
+const WEDDING_PARTY_FRIDAY_LABELS: Record<string, { rehearsal: string; welcomeParty: string }> = {
+  "andrew-and-liz": { rehearsal: "Andrew only", welcomeParty: "Andrew and Liz" },
+  "no-yee-allowed": { rehearsal: "Melissa only", welcomeParty: "Melissa and Taylor" },
+  potato: { rehearsal: "Mark only", welcomeParty: "Mark and Daniella" },
+  "natalie-and-cameron": { rehearsal: "Natalie only", welcomeParty: "Natalie and Cameron" },
+  daddy: { rehearsal: "Alec only", welcomeParty: "Alec and Maria" },
+  "alanna-and-yuri": { rehearsal: "Alanna only", welcomeParty: "Alanna and Yuri" },
+};
+
 // Shown under the ceremony's dress code line for invitations with the admin's Giard flag.
 const GIARD_EVENT_TITLE = "Ceremony & Reception";
 const GIARD_DETAIL = "BYO Giard";
@@ -111,15 +127,18 @@ export function ScheduleSection({
   showRehearsal,
   showGiard = false,
   showerbag = null,
+  guestSlug,
   calendarWebsiteUrl,
 }: {
   showFridayWelcome: boolean;
   showRehearsal: boolean;
   showGiard?: boolean;
   showerbag?: ShowerbagSchedule | null;
+  guestSlug?: string;
   calendarWebsiteUrl: string;
 }) {
   const websiteUrl = calendarWebsiteUrl;
+  const fridayLabels = guestSlug ? WEDDING_PARTY_FRIDAY_LABELS[guestSlug] : undefined;
   const days = buildScheduleDays([
     [
       ...(showRehearsal
@@ -136,6 +155,19 @@ export function ScheduleSection({
   ]).map((day) => ({
     ...day,
     events: day.events.map((event) => {
+      if (fridayLabels && event.title === REHEARSAL_EVENT_TITLE) {
+        return {
+          ...event,
+          details: event.details.map((detail) =>
+            detail === GENERIC_REHEARSAL_DETAIL ? fridayLabels.rehearsal : detail,
+          ),
+        };
+      }
+
+      if (fridayLabels && event.title === WELCOME_PARTY_EVENT_TITLE) {
+        return { ...event, details: [fridayLabels.welcomeParty, ...event.details] };
+      }
+
       if (showGiard && event.title === GIARD_EVENT_TITLE) {
         return { ...event, details: [...event.details, GIARD_DETAIL] };
       }
