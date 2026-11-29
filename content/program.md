@@ -10,7 +10,7 @@
 ### Grand Entrance & Dinner
 6:30 pm
 
-### The Band, First Set
+### Rod Tuffcurls and the Bench Press - Set 1
 8:30 pm
 
 ### Sean & the Groomsmen Sing
@@ -19,7 +19,7 @@
 ### Intermission
 10:00 pm
 
-### The Band, Second Set
+### Rod Tuffcurls and the Bench Press - Set 2
 10:30 pm
 
 ### Last Dance
