@@ -6,7 +6,7 @@ Officiant
 
 ![Stephanie Nader](/wedding-party/stephanie-nader.webp)
 
-Description coming soon.
+Stephanie is one of the most fun people Lexi and Sean have ever known. She’s been an important part of Lexi’s life since she was an infant, and has known Sean for the past six and a half years. Anyone who has been to one of Stephanie’s many parties knows how much joy she brings to any event she helps with, and how truly giving she is. When it came to picking an officiant, the choice was obvious. It had to be Stephanie.
 
 ### Andrew Scola
 
