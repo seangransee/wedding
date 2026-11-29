@@ -94,7 +94,6 @@ export type ShowerbagSchedule = {
 };
 
 const SHOWERBAG_EVENT_TITLE = "Showerbag";
-const SHOWERBAG_ONLY_FOLLOW_UP = "This is not a joke.";
 
 // Non-breaking spaces keep each name on one line when the list wraps.
 function keepNameTogether(name: string) {
@@ -144,9 +143,7 @@ export function ScheduleSection({
       if (showerbag && event.title === SHOWERBAG_EVENT_TITLE) {
         return {
           ...event,
-          details: showerbag.onlyLabel
-            ? [...event.details, showerbag.onlyLabel, SHOWERBAG_ONLY_FOLLOW_UP]
-            : event.details,
+          details: showerbag.onlyLabel ? [...event.details, showerbag.onlyLabel] : event.details,
           footnote: showerbagInvitedLine(showerbag),
         };
       }
