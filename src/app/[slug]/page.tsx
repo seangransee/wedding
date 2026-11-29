@@ -94,7 +94,7 @@ export default async function GuestPage({ params }: PageProps) {
   const showerbag = showerbagName
     ? {
         invitees: await listShowerbagInvitees(),
-        onlyLabel: partySize > 1 ? `${showerbagName.split(/\s+/)[0]} only` : null,
+        onlyLabel: partySize > 1 ? `${showerbagName.split(/\s+/)[0]} only.` : null,
       }
     : null;
 
