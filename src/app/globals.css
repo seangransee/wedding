@@ -319,8 +319,8 @@ body {
 
 /* Small print under the Add to calendar pill, e.g. the Showerbag guest list. */
 .schedule-event-footnote {
-  /* The calendar pill pulls the card's bottom in by 0.4rem; clear that plus a full gap. */
-  margin-top: 1.9rem;
+  /* The calendar pill pulls the card's bottom in by 0.4rem; clear that plus a small gap. */
+  margin-top: 1.55rem;
   max-width: 32rem;
   color: rgba(255, 214, 228, 0.78);
   font-size: 0.95rem;
