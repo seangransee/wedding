@@ -10,9 +10,6 @@
 ### Grand Entrance & Dinner
 6:30 pm
 
-### Group Photo
-8:20 pm
-
 ### The Band, First Set
 8:30 pm
 
