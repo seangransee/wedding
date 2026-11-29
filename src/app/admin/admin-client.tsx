@@ -1150,8 +1150,8 @@ function GroomsmenPhotosCell({ row }: RenderCellProps<GuestWithRsvp>) {
 
 const GIARD_COLUMN_WIDTH = 70;
 const GROOMSMEN_PHOTOS_COLUMN_WIDTH = 176;
-// Giard, Groomsmen photos and Showerbag hide behind the "Open stupid columns" toggle.
-const STUPID_COLUMN_KEYS = new Set(["giard", "groomsmenPhotos", "showerbag"]);
+// Giard, Groomsmen photos, Showerbag and Fuck yes hide behind the "Open stupid columns" toggle.
+const STUPID_COLUMN_KEYS = new Set(["giard", "groomsmenPhotos", "showerbag", "fuckYes"]);
 const STUPID_COLUMNS_STORAGE_KEY = "admin-stupid-columns-open";
 
 function makeFormData(values: Record<string, string | number | boolean>) {
@@ -1370,7 +1370,7 @@ export function GuestTable({
     () => getExpandedColumnWidths(
       stupidColumnsOpen
         ? gridWidth - GIARD_COLUMN_WIDTH - GROOMSMEN_PHOTOS_COLUMN_WIDTH
-        : gridWidth + BASE_COLUMN_WIDTHS.showerbag,
+        : gridWidth + BASE_COLUMN_WIDTHS.showerbag + BASE_COLUMN_WIDTHS.fuckYes,
     ),
     [gridWidth, stupidColumnsOpen],
   );
