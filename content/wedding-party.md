@@ -1,5 +1,13 @@
 # Wedding Party
 
+### Stephanie Nader
+
+Officiant
+
+![Stephanie Nader](/wedding-party/stephanie-nader.webp)
+
+Description coming soon.
+
 ### Andrew Scola
 
 Best Man
