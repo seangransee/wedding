@@ -179,10 +179,12 @@ html:has(.program-page),
   flex-wrap: wrap;
   font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
   font-size: 1.5rem;
+  font-variant-numeric: lining-nums;
   font-weight: 600;
   gap: 0.25rem 0.7rem;
   line-height: 1.15;
   margin: 0;
+  text-wrap: balance;
 }
 
 .program-note {
