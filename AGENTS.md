@@ -157,7 +157,7 @@ Be careful changing validation: database constraints, server action validation, 
 - `/admin` uses `react-data-grid` with all rows rendered and a responsive width calculation.
 - A search bar above the grid filters guests client-side. It splits the query into whitespace tokens and keeps a guest when every token appears in its name or any RSVP place-card (attendee full) name, so "Sean" and "Lexi" both match the "Sean and Lexi" invitation. Filtering only changes which rows render; cell edits still save by guest id, and drag-to-reorder is disabled while a search is active.
 - Editable columns are Name, URL, Showerbag, Notes, Phone, Email, and Max. Showerbag is a short free-form text cell (up to 80 characters, e.g. "Alec Bronder") that `editGuestShowerbag` saves; it is not in the CSV. URL is locked when `invite_sent` is true. The read-only Mailing address column shows the guest-entered RSVP address.
-- The Giard checkbox column (`setGiard`) is hidden until someone presses `g` five times in a row (within 2 seconds between presses) while no text field is focused; doing it again hides it. It is not sortable, filterable, or in the CSV.
+- The Giard checkbox column (`setGiard`) always shows in the grid. It is not sortable, filterable, or in the CSV.
 - The Fri Din and Rehearsal checkbox columns toggle `fri_din`/`reh` (see the Data Model note on how they stay consistent). Friday dinner and Rehearsal buttons next to the search bar filter the grid to just those guests (click again to clear); they combine with search and also disable drag-to-reorder.
 - Sorting is URL-driven with `?sort=...&dir=...`. Default sort uses `sort_order`.
 - Drag-to-reorder is available only in default sort; it saves the full ordered guest id list through `reorderGuestRows`.
