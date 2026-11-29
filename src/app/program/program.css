@@ -1,0 +1,253 @@
+/* /program: the printed-program stand-in guests open from a QR code at the wedding. Ivory paper and green ink,
+   or the reverse when the phone is in dark mode (likely in an evening ballroom). */
+
+html:has(.program-page) {
+  background: var(--program-paper);
+}
+
+html:has(.program-page),
+.program-page {
+  --program-paper: #fbf7ef;
+  --program-ink: #15301f;
+  --program-muted: #4f5c52;
+  --program-rule: #ddd3c0;
+  --program-accent: #a8436a;
+  --program-sketch: #1d3b2c;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:has(.program-page),
+  .program-page {
+    --program-paper: #0c1f17;
+    --program-ink: #f4ecdc;
+    --program-muted: #c9c0ad;
+    --program-rule: rgba(244, 236, 220, 0.16);
+    --program-accent: #f2b5cb;
+    --program-sketch: #e9dfca;
+  }
+}
+
+.program-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--program-paper);
+  color: var(--program-ink);
+  font-family: var(--font-program-body), "EB Garamond", Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  padding: max(2.75rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right))
+    max(3rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+  -webkit-font-smoothing: antialiased;
+}
+
+.program-sheet {
+  margin: 0 auto;
+  max-width: 34rem;
+}
+
+/* Header */
+
+.program-header {
+  text-align: center;
+}
+
+.program-eyebrow,
+.program-date,
+.program-venue,
+.program-heading {
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.program-eyebrow {
+  color: var(--program-muted);
+  font-size: 0.8125rem;
+  margin: 0;
+}
+
+.program-names {
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(3.25rem, 15vw, 4.75rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  margin: 0.4rem 0 0.9rem;
+}
+
+.program-ampersand {
+  color: var(--program-accent);
+  font-family: var(--font-brand-script), cursive;
+  font-size: 0.82em;
+  font-style: normal;
+  padding: 0 0.04em;
+}
+
+.program-date {
+  font-size: 0.9375rem;
+  margin: 0;
+}
+
+.program-venue {
+  color: var(--program-muted);
+  font-size: 0.8125rem;
+  margin: 0.35rem 0 0;
+}
+
+/* The single-colour ink sketch, recoloured through a mask so it follows the theme. */
+.program-sketch {
+  aspect-ratio: 373 / 362;
+  background: var(--program-sketch);
+  margin: 2.25rem auto 0;
+  -webkit-mask: url("/program/blackstone.svg") center / contain no-repeat;
+  mask: url("/program/blackstone.svg") center / contain no-repeat;
+  width: min(100%, 22rem);
+}
+
+/* Schedule */
+
+.program-section {
+  margin-top: 2.75rem;
+}
+
+.program-heading {
+  align-items: center;
+  color: var(--program-accent);
+  display: flex;
+  font-size: 0.875rem;
+  gap: 1rem;
+  margin: 0 0 0.5rem;
+  white-space: nowrap;
+}
+
+.program-heading::before,
+.program-heading::after {
+  background: var(--program-rule);
+  content: "";
+  flex: 1;
+  height: 1px;
+}
+
+.program-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.program-item {
+  border-top: 1px solid var(--program-rule);
+  column-gap: 1.25rem;
+  display: grid;
+  grid-template-columns: 4.75rem 1fr;
+  padding: 1.15rem 0 1.2rem;
+  transition: opacity 0.3s ease;
+}
+
+.program-item:first-child {
+  border-top: 0;
+}
+
+.program-item[data-state="past"] {
+  opacity: 0.55;
+}
+
+.program-time {
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 1.375rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.program-period {
+  color: var(--program-muted);
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.program-title {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  gap: 0.25rem 0.7rem;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.program-note {
+  color: var(--program-muted);
+  font-style: italic;
+  margin: 0.3rem 0 0;
+}
+
+.program-item[data-state="now"] .program-time,
+.program-item[data-state="now"] .program-period {
+  color: var(--program-accent);
+}
+
+.program-now {
+  border: 1px solid var(--program-accent);
+  border-radius: 999px;
+  color: var(--program-accent);
+  font-family: var(--font-program-body), "EB Garamond", Georgia, serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  padding: 0.1rem 0.6rem 0.05rem;
+  text-transform: uppercase;
+  transform: translateY(-0.15em);
+}
+
+/* Footer */
+
+.program-footer {
+  border-top: 1px solid var(--program-rule);
+  margin-top: 1rem;
+  padding-top: 2.25rem;
+  text-align: center;
+}
+
+.program-glyph {
+  color: var(--program-accent);
+  display: block;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.program-brand {
+  font-family: var(--font-brand-script), cursive;
+  font-size: 1.75rem;
+  margin: 0.75rem 0 0;
+}
+
+@media (min-width: 640px) {
+  .program-page {
+    font-size: 1.1875rem;
+    padding-top: 4.5rem;
+  }
+
+  .program-item {
+    column-gap: 2rem;
+    grid-template-columns: 6rem 1fr;
+    padding: 1.35rem 0 1.4rem;
+  }
+
+  .program-time {
+    font-size: 1.5rem;
+  }
+
+  .program-title {
+    font-size: 1.625rem;
+  }
+}
