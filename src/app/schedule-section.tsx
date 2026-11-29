@@ -83,12 +83,11 @@ function ScheduleEventCard({ event }: { event: ScheduleEventWithCalendar }) {
 }
 
 // Wedding party invitations (Rehearsal checked in admin) name who each Friday event is for:
-// the member alone for the rehearsal, replacing the generic "Wedding party only" line, and the
-// whole party for the welcome party. Keyed by invitation slug; other invitations keep the
-// Markdown copy as written.
+// the member alone for the rehearsal and the whole party for the welcome party, each as the
+// first detail line under the title. Keyed by invitation slug; other rehearsal invitations
+// (family, officiant) get no extra line.
 const REHEARSAL_EVENT_TITLE = "Wedding Rehearsal";
 const WELCOME_PARTY_EVENT_TITLE = "Welcome Party";
-const GENERIC_REHEARSAL_DETAIL = "Wedding party only";
 const WEDDING_PARTY_FRIDAY_LABELS: Record<string, { rehearsal: string; welcomeParty: string }> = {
   "andrew-and-liz": { rehearsal: "Andrew only", welcomeParty: "Andrew and Liz" },
   "no-yee-allowed": { rehearsal: "Melissa only", welcomeParty: "Melissa and Taylor" },
@@ -156,12 +155,7 @@ export function ScheduleSection({
     ...day,
     events: day.events.map((event) => {
       if (fridayLabels && event.title === REHEARSAL_EVENT_TITLE) {
-        return {
-          ...event,
-          details: event.details.map((detail) =>
-            detail === GENERIC_REHEARSAL_DETAIL ? fridayLabels.rehearsal : detail,
-          ),
-        };
+        return { ...event, details: [fridayLabels.rehearsal, ...event.details] };
       }
 
       if (fridayLabels && event.title === WELCOME_PARTY_EVENT_TITLE) {
