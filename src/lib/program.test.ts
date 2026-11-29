@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { currentProgramIndex, parseProgram, parseProgramTime, programMinutes } from "./program.ts";
+import {
+  autoOpenProgramIndex,
+  currentProgramIndex,
+  formatProgramMinutes,
+  parseProgram,
+  parseProgramTime,
+  programMinutes,
+  programMomentAt,
+} from "./program.ts";
 
 test("parseProgramTime reads 12-hour times and carries past midnight", () => {
   assert.equal(parseProgramTime("4:30 pm"), 16 * 60 + 30);
@@ -13,21 +21,31 @@ test("parseProgramTime reads 12-hour times and carries past midnight", () => {
   assert.equal(parseProgramTime("13:00 pm"), null);
 });
 
-test("parseProgram reads titles, times and notes", () => {
+test("parseProgram reads titles, times, subtitles and details", () => {
   const items = parseProgram(`### Ceremony
 5:00 pm
 
-### Dinner
-6:30 pm
+### Band
+8:30 pm
+Set 1
 
 Toasts
 and cake.
 
-Dancing.
+![The band](/program/band.webp)
 `);
   assert.deepEqual(items, [
-    { title: "Ceremony", time: "5:00 pm", startMinutes: 1020, notes: [] },
-    { title: "Dinner", time: "6:30 pm", startMinutes: 1110, notes: ["Toasts and cake.", "Dancing."] },
+    { title: "Ceremony", time: "5:00 pm", startMinutes: 1020, subtitle: [], details: [] },
+    {
+      title: "Band",
+      time: "8:30 pm",
+      startMinutes: 1230,
+      subtitle: ["Set 1"],
+      details: [
+        { type: "text", text: "Toasts and cake." },
+        { type: "image", alt: "The band", src: "/program/band.webp" },
+      ],
+    },
   ]);
   assert.throws(() => parseProgram("### Oops\nNo time here"));
 });
@@ -48,4 +66,26 @@ test("currentProgramIndex follows Chicago time on the wedding day", () => {
   assert.equal(currentProgramIndex(items, new Date("2026-12-13T06:00:00Z")), -1); // midnight: over
   assert.equal(currentProgramIndex(items, new Date("2026-12-11T23:10:00Z")), -1); // the day before
   assert.equal(programMinutes(new Date("2026-12-13T07:00:00Z")), 25 * 60); // 1 am that night
+});
+
+test("autoOpenProgramIndex opens the event now, or the next one when now has no details", () => {
+  const items = parseProgram(
+    "### Seating\n4:30 pm\n\n### Ceremony\n5:00 pm\n\nVows.\n\n### Cocktails\n5:30 pm\n\nDrinks.\n\n### Break\n10:00 pm\n\n### End\n12:00 am\n",
+  );
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T22:00:00Z")), -1); // 4:00 pm
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T22:30:00Z")), 1); // 4:30 pm: ceremony
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T23:29:00Z")), 1); // 5:29 pm: ceremony
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T23:30:00Z")), 2); // 5:30 pm: cocktails
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-13T04:10:00Z")), -1); // 10:10 pm: break, nothing next
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-14T00:00:00Z")), -1); // another day
+});
+
+test("programMomentAt and formatProgramMinutes agree with the Chicago clock", () => {
+  const items = parseProgram("### A\n4:30 pm\n\n### B\n5:00 pm\n");
+  assert.equal(programMomentAt(16 * 60 + 45).toISOString(), "2026-12-12T22:45:00.000Z");
+  assert.equal(programMinutes(programMomentAt(25 * 60)), 25 * 60);
+  assert.equal(currentProgramIndex(items, programMomentAt(17 * 60)), 1);
+  assert.equal(formatProgramMinutes(16 * 60 + 45), "4:45 PM");
+  assert.equal(formatProgramMinutes(24 * 60), "12:00 AM");
+  assert.equal(formatProgramMinutes(12 * 60 + 5), "12:05 PM");
 });
