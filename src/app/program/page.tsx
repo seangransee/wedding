@@ -32,7 +32,8 @@ export default function ProgramPage() {
             Sean <span className="program-ampersand">&amp;</span> Lexi
           </h1>
           <p className="program-date">Saturday, December 12, 2026</p>
-          <p className="program-venue">The Blackstone · Chicago</p>
+          <p className="program-venue">The Blackstone Hotel</p>
+          <p className="program-venue">Chicago, Illinois</p>
         </header>
 
         <div className="program-sketch" role="img" aria-label="Ink sketch of The Blackstone Hotel" />
