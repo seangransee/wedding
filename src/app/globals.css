@@ -317,6 +317,17 @@ body {
   opacity: 0.85;
 }
 
+/* Small print under the Add to calendar pill, e.g. the Showerbag guest list. */
+.schedule-event-footnote {
+  /* The calendar pill pulls the card's bottom in by 0.4rem; clear that plus a full gap. */
+  margin-top: 1.9rem;
+  max-width: 32rem;
+  color: rgba(255, 214, 228, 0.72);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
 .schedule-event a:focus-visible {
   outline: 2px solid var(--blush-pink);
   outline-offset: 4px;

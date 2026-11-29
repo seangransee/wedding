@@ -13,7 +13,8 @@ type ScheduleSource = {
   calendarHref: string;
 };
 
-type ScheduleEventWithCalendar = ScheduleEvent & { calendarHref?: string };
+// `footnote` is small print under the Add to calendar pill (the Showerbag guest list).
+type ScheduleEventWithCalendar = ScheduleEvent & { calendarHref?: string; footnote?: string };
 
 // Each schedule file holds one day; files for the same day merge under one date heading.
 function buildScheduleDays(sourcesByDay: ScheduleSource[][]) {
@@ -76,6 +77,7 @@ function ScheduleEventCard({ event }: { event: ScheduleEventWithCalendar }) {
           Add to calendar
         </a>
       ) : null}
+      {event.footnote ? <p className="schedule-event-footnote">{event.footnote}</p> : null}
     </li>
   );
 }
@@ -84,25 +86,25 @@ function ScheduleEventCard({ event }: { event: ScheduleEventWithCalendar }) {
 const GIARD_EVENT_TITLE = "Ceremony & Reception";
 const GIARD_DETAIL = "BYO Giard";
 
-// The Showerbag card lists everyone on the admin's Showerbag list, plus an
-// "<first name> only" line for invitations with more than one guest.
+// The Showerbag card adds a "<first name> only" line for invitations with more than one
+// guest, and lists everyone on the admin's Showerbag list in small print under the calendar link.
 export type ShowerbagSchedule = {
   invitees: string[];
   onlyLabel: string | null;
 };
 
 const SHOWERBAG_EVENT_TITLE = "Showerbag";
+const SHOWERBAG_ONLY_FOLLOW_UP = "This is not a joke.";
 
 // Non-breaking spaces keep each name on one line when the list wraps.
 function keepNameTogether(name: string) {
   return name.replace(/\s+/g, "\u00a0");
 }
 
-function showerbagDetails(showerbag: ShowerbagSchedule) {
-  return [
-    ...(showerbag.invitees.length > 0 ? [`Invited: ${showerbag.invitees.map(keepNameTogether).join(", ")}`] : []),
-    ...(showerbag.onlyLabel ? [showerbag.onlyLabel] : []),
-  ];
+function showerbagInvitedLine(showerbag: ShowerbagSchedule) {
+  return showerbag.invitees.length > 0
+    ? `Invited: ${showerbag.invitees.map(keepNameTogether).join(", ")}`
+    : undefined;
 }
 
 export function ScheduleSection({
@@ -140,7 +142,13 @@ export function ScheduleSection({
       }
 
       if (showerbag && event.title === SHOWERBAG_EVENT_TITLE) {
-        return { ...event, details: [...event.details, ...showerbagDetails(showerbag)] };
+        return {
+          ...event,
+          details: showerbag.onlyLabel
+            ? [...event.details, showerbag.onlyLabel, SHOWERBAG_ONLY_FOLLOW_UP]
+            : event.details,
+          footnote: showerbagInvitedLine(showerbag),
+        };
       }
 
       return event;
