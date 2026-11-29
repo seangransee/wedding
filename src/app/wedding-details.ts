@@ -64,7 +64,7 @@ export function getShowerbagCalendarUrl({
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: "Showerbag – Sean & Lexi's Wedding",
-    dates: "20261211T203000/20261211T220000",
+    dates: "20261211T203000/20261211T213000",
     ctz: "America/Chicago",
     location:
       "The Blackstone, Autograph Collection, 636 South Michigan Avenue, Chicago, IL 60605, USA",
