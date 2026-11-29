@@ -9,7 +9,11 @@ export function ProgramSheet({ children, className = "" }: { children: ReactNode
         <header className="program-header">
           <p className="program-eyebrow">The wedding of</p>
           <h1 className="program-names">
-            Sean <span className="program-ampersand">&amp;</span> Lexi
+            <span className="program-name">Sean Gransee</span>
+            <span className="program-ampersand" aria-label="and">
+              &amp;
+            </span>
+            <span className="program-name">Lexi Lorimer</span>
           </h1>
           <p className="program-date">Saturday, December 12, 2026</p>
           <p className="program-venue">The Blackstone · Chicago</p>

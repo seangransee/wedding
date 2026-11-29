@@ -59,21 +59,42 @@ html:has(.program-page),
 }
 
 .program-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(3.25rem, 15vw, 4.75rem);
+  font-size: clamp(2.6rem, 12.5vw, 4.25rem);
   font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.05;
-  margin: 0.4rem 0 0.9rem;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  margin: 0.6rem 0 1.1rem;
 }
 
+.program-name {
+  display: block;
+  white-space: nowrap;
+}
+
+/* The script ampersand on its own line, between two fine rules. */
 .program-ampersand {
+  align-items: center;
   color: var(--program-accent);
+  display: flex;
   font-family: var(--font-brand-script), cursive;
-  font-size: 0.82em;
+  font-size: 0.8em;
   font-style: normal;
-  padding: 0 0.04em;
+  gap: 0.9rem;
+  line-height: 1;
+  margin: 0.12em 0 0.04em;
+}
+
+.program-ampersand::before,
+.program-ampersand::after {
+  background: color-mix(in srgb, var(--program-accent) 45%, transparent);
+  content: "";
+  height: 1px;
+  width: 2.75rem;
 }
 
 .program-date {
