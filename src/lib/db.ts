@@ -663,13 +663,14 @@ export async function updateGuestGiard(id: number, giard: boolean) {
   return rows[0] ?? null;
 }
 
-// Everyone on the Showerbag list, in guest order, as typed in the admin Showerbag column.
+// Everyone on the Showerbag list as typed in the admin Showerbag column,
+// alphabetical by first name (the values are written first name first).
 export async function listShowerbagInvitees(): Promise<string[]> {
   const rows = (await sql().query(
     `SELECT btrim(showerbag) AS showerbag
      FROM wedding_guests
      WHERE btrim(showerbag) <> ''
-     ORDER BY sort_order ASC, id ASC`,
+     ORDER BY lower(btrim(showerbag)) ASC, id ASC`,
   )) as Array<{ showerbag: string }>;
 
   return rows.map((row) => row.showerbag);

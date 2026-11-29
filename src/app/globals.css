@@ -322,8 +322,8 @@ body {
   /* The calendar pill pulls the card's bottom in by 0.4rem; clear that plus a full gap. */
   margin-top: 1.9rem;
   max-width: 32rem;
-  color: rgba(255, 214, 228, 0.72);
-  font-size: 0.8rem;
+  color: rgba(255, 214, 228, 0.78);
+  font-size: 0.95rem;
   line-height: 1.5;
   text-wrap: balance;
 }
