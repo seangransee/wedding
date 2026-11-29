@@ -2,6 +2,6 @@
 
 ### Getting dressed and photos
 
-9:30 am – 4:00 pm
+Details in texts
 
 - All over the city
