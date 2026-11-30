@@ -19,9 +19,14 @@ export function readUnpluggedNotice() {
 }
 
 // Hidden for now: nothing links to these pages and search engines are asked not to index them.
+const programTitle = "Sexi Wedding Program";
+const programDescription = "The program for Sean and Lexi's wedding at The Blackstone, December 12, 2026.";
+
+// The link preview image is ./opengraph-image.tsx (src/lib/program-og-image.tsx).
 export const programMetadata: Metadata = {
-  title: "Program · Sean & Lexi",
-  description: "The program for Sean and Lexi's wedding at The Blackstone, December 12, 2026.",
+  title: programTitle,
+  description: programDescription,
+  openGraph: { title: programTitle, description: programDescription, type: "website" },
   robots: { index: false, follow: false },
 };
 
