@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ProgramButton } from "./program-button";
 import { WEDDING_DETAILS } from "./wedding-details";
 
 type WeddingPageLayoutProps = {
@@ -68,6 +69,7 @@ function PageNav({
           {WEDDING_DETAILS.brand}
         </p>
       ) : null}
+      <ProgramButton />
       <div className="guest-page-nav-list">
         {navItems.map((item) => (
           <a

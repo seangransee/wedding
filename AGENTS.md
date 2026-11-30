@@ -6,7 +6,7 @@ Next.js app for Sean and Lexi's wedding website. The app has four main surfaces:
 - `/savethedate` - public save-the-date page.
 - `/:slug` - guest-specific invitation and RSVP page.
 - `/admin` - password-gated guest/RSVP management spreadsheet, with `/admin/photos` (gallery manager) and `/admin/seating` (seating chart) linked from its header.
-- `/program` - the wedding-day program guests open from a QR code at the reception, in place of a printed program. Hidden for now: nothing links to it and it is `noindex`.
+- `/program` - the wedding-day program guests open from a QR code at the reception, in place of a printed program. It is `noindex`. From 5:00 pm CT on Dec 12 (checked on the client, so cached pages update on time) a solid pink "View the program" button appears at the top of the public/invitation pages' sticky nav (`src/app/program-button.tsx`, `.guest-program-button` in `globals.css`); before then nothing links to it. While it shows, RSVP'd guests' hero framing adds its height (`--guest-program-button-space`) to `--hero-nav-bottom`.
 - `/program-admin` - the same program with a fixed time scrubber at the bottom (4:00 pm to 12:30 am on Dec 12, 5-minute steps, plus previous/next-event buttons) to preview what a guest opening `/program` at that moment would see. Not password-gated (it shows nothing private), also unlinked and `noindex`.
 
 Long-form public/invitation copy lives in Markdown files under `content/` so non-technical editors can update it without touching React code. Current files:
