@@ -6,7 +6,7 @@
 
 > An unplugged ceremony
 >
-> We'd love for you to be fully present with us. Please refrain from using phones during the ceremony. Once we're married, snap away!
+> We'd love for you to be fully present with us. Please refrain from using phones during the ceremony. Once cocktail hour begins, snap away!
 
 - Officiant: Stephanie Nader
 - Father of the Bride: Michael Lorimer
