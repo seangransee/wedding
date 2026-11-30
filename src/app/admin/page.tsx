@@ -282,6 +282,18 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             >
               Edit photos
             </Link>
+            <Link
+              href="/program"
+              className="inline-flex h-8 items-center justify-center border border-[#df7fa3] bg-[#fff8fb] px-3 text-xs font-semibold uppercase tracking-[0.08em] text-[#7a1239] transition hover:border-[#be185d] hover:bg-[#fff1f7]"
+            >
+              Program
+            </Link>
+            <Link
+              href="/program-admin"
+              className="inline-flex h-8 items-center justify-center border border-[#df7fa3] bg-[#fff8fb] px-3 text-xs font-semibold uppercase tracking-[0.08em] text-[#7a1239] transition hover:border-[#be185d] hover:bg-[#fff1f7]"
+            >
+              Program preview
+            </Link>
             <AdminCsvExportButton auditEvents={auditEvents} guests={sortedGuests} />
             <AttendeeExportButtons />
             <div className="grid grid-cols-1 overflow-hidden border border-[#df7fa3] bg-[#fff8fb] text-xs sm:grid-cols-4">
