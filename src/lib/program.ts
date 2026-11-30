@@ -6,7 +6,7 @@ export type ProgramItem = {
   time: string;
   /** Minutes after midnight at the start of the wedding day (past midnight counts on, e.g. 12:15 am = 1455). */
   startMinutes: number;
-  /** Lines right under the time, shown small under the title (e.g. "Set 1"). */
+  /** Lines right under the time, shown small under the title (e.g. "First set"). */
   subtitle: string[];
   /** What the event expands to show. Events without details don't expand. */
   details: ProgramDetail[];

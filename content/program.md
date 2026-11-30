@@ -61,7 +61,7 @@ Placeholder: the menu, toasts, cake cutting, and first dances.
 
 ### Rod Tuffcurls & The Bench Press
 8:30 pm
-Set 1
+First set
 
 ![Rod Tuffcurls & The Bench Press](/program/rod-tuffcurls-set-1.webp)
 
@@ -72,6 +72,6 @@ Taco bar with slow-roasted pork shoulder, cilantro crema, lime, avocado, queso f
 
 ### Rod Tuffcurls & The Bench Press
 10:30 pm
-Set 2
+Second set
 
 ![Rod Tuffcurls & The Bench Press](/program/rod-tuffcurls-set-2.webp)
