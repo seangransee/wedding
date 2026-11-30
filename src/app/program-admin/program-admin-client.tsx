@@ -6,17 +6,20 @@ import {
   currentProgramIndex,
   formatProgramMinutes,
   programMomentAt,
+  UNPLUGGED_UNTIL_MINUTES,
   type ProgramItem,
+  type ProgramNotice,
 } from "@/lib/program";
 import { ProgramSheet } from "../program/program-sheet";
 import { ProgramTimeline } from "../program/program-timeline";
+import { resetUnpluggedAcknowledgement } from "../program/unplugged-notice";
 
 // The scrubber's range on Dec 12, in minutes after midnight: 4:00 pm to 12:30 am.
 const START = 16 * 60;
 const END = 24 * 60 + 30;
 const STEP = 5;
 
-export function ProgramAdminClient({ items }: { items: ProgramItem[] }) {
+export function ProgramAdminClient({ items, notice }: { items: ProgramItem[]; notice: ProgramNotice }) {
   const [minutes, setMinutes] = useState(16 * 60 + 30);
   const moment = programMomentAt(minutes);
   const current = currentProgramIndex(items, moment);
@@ -29,7 +32,7 @@ export function ProgramAdminClient({ items }: { items: ProgramItem[] }) {
     <>
       <ProgramSheet className="program-page-admin">
         {/* Remount when the open section changes, so the timeline shows what a guest opening the page then would see. */}
-        <ProgramTimeline key={`${current}-${autoOpen}`} items={items} simulatedNow={moment.getTime()} />
+        <ProgramTimeline key={`${current}-${autoOpen}`} items={items} notice={notice} simulatedNow={moment.getTime()} />
       </ProgramSheet>
 
       <div className="program-scrubber" role="group" aria-label="Simulated time">
@@ -40,6 +43,18 @@ export function ProgramAdminClient({ items }: { items: ProgramItem[] }) {
               {formatProgramMinutes(minutes)}
             </output>
             <span className="program-scrubber-event">{current === -1 ? "Before / after" : items[current].title}</span>
+            <button
+              type="button"
+              className="program-scrubber-replay"
+              title="Show the unplugged-ceremony pop-up again"
+              onClick={() => {
+                // The notice only shows before 5:30 pm, so jump back to seating if the scrubber is past it.
+                if (minutes >= UNPLUGGED_UNTIL_MINUTES) setMinutes(16 * 60 + 30);
+                resetUnpluggedAcknowledgement();
+              }}
+            >
+              Replay notice
+            </button>
           </div>
           <div className="program-scrubber-controls">
             <button

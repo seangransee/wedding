@@ -1,10 +1,21 @@
 import { readFileSync } from "fs";
 import path from "path";
 import type { Metadata, Viewport } from "next";
-import { parseProgram } from "@/lib/program";
+import { readWeddingParty } from "@/app/markdown-content";
+import { parseProgram, parseProgramNotice, weddingPartyRoles } from "@/lib/program";
+
+const readContent = (fileName: string) => readFileSync(path.join(process.cwd(), "content", fileName), "utf8");
 
 export function readProgram() {
-  return parseProgram(readFileSync(path.join(process.cwd(), "content", "program.md"), "utf8"));
+  return parseProgram(readContent("program.md"), {
+    // Names only, straight from the site's Wedding Party section (the officiant is listed on her own).
+    weddingParty: weddingPartyRoles(readWeddingParty("wedding-party.md").members),
+  });
+}
+
+/** The unplugged-ceremony pop-up's title and text. */
+export function readUnpluggedNotice() {
+  return parseProgramNotice(readContent("program-unplugged.md"));
 }
 
 // Hidden for now: nothing links to these pages and search engines are asked not to index them.

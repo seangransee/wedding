@@ -63,7 +63,7 @@ html:has(.program-page),
   flex-direction: column;
   align-items: center;
   font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
-  font-size: clamp(2.6rem, 12.5vw, 4.25rem);
+  font-size: clamp(2.1rem, 10vw, 3.25rem);
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.005em;
@@ -86,7 +86,7 @@ html:has(.program-page),
   font-style: normal;
   gap: 0.9rem;
   line-height: 1;
-  margin: 0.12em 0 0.04em;
+  margin: 0.12em 0 -0.12em;
 }
 
 .program-ampersand::before,
@@ -115,7 +115,7 @@ html:has(.program-page),
   margin: 2.25rem auto 0;
   -webkit-mask: url("/program/blackstone.svg") center / contain no-repeat;
   mask: url("/program/blackstone.svg") center / contain no-repeat;
-  width: min(100%, 22rem);
+  width: min(75%, 16.5rem);
 }
 
 /* Schedule */
@@ -299,6 +299,11 @@ button.program-row:focus-visible {
   grid-template-rows: 1fr;
 }
 
+/* A section above the one just opened closes at once, so the page can hold the tapped row in place. */
+.program-item[data-instant] .program-panel {
+  transition: none;
+}
+
 .program-panel-inner {
   min-height: 0;
   overflow: hidden;
@@ -315,7 +320,157 @@ button.program-row:focus-visible {
   margin: 0 0 0 calc(var(--program-time-col) + var(--program-gap));
 }
 
+/* Ceremony-style details: centred under the row rather than in the title column. */
+.program-panel-body:has(.program-detail-heading, .program-roles, .program-names-list, .program-notice)
+  .program-detail-text {
+  color: var(--program-muted);
+  font-style: italic;
+  margin: -0.35rem 0 0;
+  text-align: center;
+}
+
+.program-detail-heading {
+  align-items: center;
+  color: var(--program-accent);
+  display: flex;
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 0.8125rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+  gap: 0.85rem;
+  justify-content: center;
+  letter-spacing: 0.2em;
+  margin: 1.25rem 0 0;
+  text-transform: uppercase;
+}
+
+.program-detail-heading::before,
+.program-detail-heading::after {
+  background: color-mix(in srgb, var(--program-accent) 45%, transparent);
+  content: "";
+  height: 1px;
+  width: 2rem;
+}
+
+/* A framed note (the unplugged ceremony): a fine double rule on a faint blush. */
+.program-notice {
+  background: color-mix(in srgb, var(--program-accent) 5%, var(--program-paper));
+  border: 1px solid color-mix(in srgb, var(--program-accent) 35%, transparent);
+  box-shadow:
+    inset 0 0 0 3px var(--program-paper),
+    inset 0 0 0 4px color-mix(in srgb, var(--program-accent) 20%, transparent);
+  margin-bottom: 0.5rem;
+  padding: 1.2rem 1.4rem 1.3rem;
+  text-align: center;
+}
+
+.program-notice-title {
+  color: var(--program-accent);
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.program-notice-body {
+  font-style: italic;
+  line-height: 1.45;
+  margin: 0.45rem 0 0;
+}
+
+/* Role over name, two to a row (an odd count gives the first its own row). */
+.program-roles {
+  display: grid;
+  gap: 1.15rem 0.75rem;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  text-align: center;
+}
+
+.program-roles[data-odd] .program-role:first-child {
+  grid-column: 1 / -1;
+}
+
+.program-role-label {
+  color: var(--program-muted);
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-wrap: balance;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.program-role-names {
+  display: flex;
+  flex-direction: column;
+  margin: 0.2rem 0 0;
+}
+
+.program-list-name {
+  line-height: 1.3;
+}
+
+/* Name over a small italic note (readings, those remembered). */
+.program-names-list {
+  display: grid;
+  gap: 0.85rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+.program-names-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.program-list-note {
+  color: var(--program-muted);
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.3;
+}
+
+/* Side-by-side lists (bride's side, groom's side), each under a small caption. */
+.program-columns {
+  display: grid;
+  gap: 0 0.75rem;
+  grid-template-columns: repeat(var(--program-columns, 2), minmax(0, 1fr));
+}
+
+.program-column-caption {
+  border-bottom: 1px solid var(--program-rule);
+  color: var(--program-muted);
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.85rem;
+  padding-bottom: 0.4rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.program-columns .program-list-name {
+  text-wrap: balance;
+}
+
+.program-paw {
+  display: inline-block;
+  fill: color-mix(in srgb, var(--program-accent) 65%, transparent);
+  height: 0.75em;
+  margin-left: 0.3em;
+  vertical-align: -0.02em;
+  width: 0.75em;
+}
+
 .program-photo {
+  aspect-ratio: 1200 / 445;
   display: block;
   height: auto;
   width: 100%;
@@ -356,6 +511,114 @@ button.program-row:focus-visible {
   margin: 0.75rem 0 0;
 }
 
+/* The unplugged-ceremony notice: covers the program until the guest acknowledges it. */
+html:has(.program-unplugged[open]) {
+  overflow: hidden;
+}
+
+.program-unplugged {
+  background: transparent;
+  border: 0;
+  color: var(--program-ink);
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  max-height: 100%;
+  max-width: 100%;
+  padding: max(1.25rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right))
+    max(1.25rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  width: 100%;
+}
+
+.program-unplugged[open] {
+  display: grid;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  place-items: safe center;
+}
+
+.program-unplugged::backdrop {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  background: rgba(251, 247, 239, 0.86);
+}
+
+.program-unplugged-card {
+  animation: program-unplugged-in 0.45s ease both;
+  background: var(--program-paper);
+  border: 1px solid color-mix(in srgb, var(--program-accent) 35%, transparent);
+  box-shadow:
+    inset 0 0 0 5px var(--program-paper),
+    inset 0 0 0 6px color-mix(in srgb, var(--program-accent) 20%, transparent),
+    0 18px 50px rgba(21, 48, 31, 0.14);
+  font-family: var(--font-program-body), "EB Garamond", Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  max-width: 23rem;
+  padding: 2rem 1.75rem 1.9rem;
+  text-align: center;
+  width: 100%;
+}
+
+@keyframes program-unplugged-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+.program-unplugged-icon {
+  display: block;
+  fill: none;
+  margin: 0 auto;
+  height: 2.5rem;
+  stroke: var(--program-accent);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+  width: 2.5rem;
+}
+
+.program-unplugged-title {
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 2rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0.6rem 0 0.9rem;
+}
+
+.program-unplugged-body {
+  margin: 0.5rem 0 0;
+}
+
+.program-unplugged-button {
+  background: var(--program-accent);
+  border: 0;
+  border-radius: 999px;
+  color: var(--program-paper);
+  cursor: pointer;
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  margin-top: 1.6rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.9rem;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.program-unplugged-button:focus-visible {
+  outline: 2px solid var(--program-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .program-unplugged-card {
+    animation: none;
+  }
+}
+
 /* /program-admin's time scrubber */
 
 .program-page-admin {
@@ -391,13 +654,34 @@ button.program-row:focus-visible {
   grid-template-columns: auto 1fr;
 }
 
+.program-scrubber-replay {
+  align-self: center;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--program-accent) 55%, transparent);
+  border-radius: 999px;
+  color: var(--program-accent);
+  cursor: pointer;
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.35rem 0.7rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .program-scrubber-label {
   color: var(--program-accent);
   font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
   font-size: 0.75rem;
   font-weight: 600;
-  grid-column: 1 / -1;
+  grid-column: 1;
+  grid-row: 1;
   letter-spacing: 0.18em;
+  white-space: nowrap;
   text-transform: uppercase;
 }
 
@@ -471,6 +755,39 @@ button.program-row:focus-visible {
   position: absolute;
   transform: translateX(-50%);
   width: 5px;
+}
+
+/* Small phones (iPhone SE and the like): give titles more of the row. */
+@media (max-width: 359px) {
+  .program-page {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+
+  .program-timeline {
+    --program-gap: 0.8rem;
+    --program-time-col: 4.1rem;
+  }
+
+  .program-row {
+    column-gap: var(--program-gap);
+  }
+
+  .program-time {
+    font-size: 1.2rem;
+  }
+
+  .program-title {
+    font-size: 1.3rem;
+  }
+
+  .program-roles {
+    column-gap: 0.5rem;
+  }
+
+  .program-unplugged-card {
+    padding: 1.6rem 1.25rem 1.5rem;
+  }
 }
 
 @media (min-width: 640px) {

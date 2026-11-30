@@ -6,9 +6,13 @@ import {
   currentProgramIndex,
   formatProgramMinutes,
   parseProgram,
+  parseProgramListItem,
+  parseProgramNotice,
   parseProgramTime,
   programMinutes,
   programMomentAt,
+  unpluggedNoticeDue,
+  weddingPartyRoles,
 } from "./program.ts";
 
 test("parseProgramTime reads 12-hour times and carries past midnight", () => {
@@ -88,4 +92,78 @@ test("programMomentAt and formatProgramMinutes agree with the Chicago clock", ()
   assert.equal(formatProgramMinutes(16 * 60 + 45), "4:45 PM");
   assert.equal(formatProgramMinutes(24 * 60), "12:00 AM");
   assert.equal(formatProgramMinutes(12 * 60 + 5), "12:05 PM");
+});
+
+test("parseProgramListItem reads roles, notes and paw prints", () => {
+  assert.deepEqual(parseProgramListItem("- Officiant: Stephanie Nader"), {
+    label: "Officiant",
+    names: ["Stephanie Nader"],
+    note: "",
+    paw: false,
+  });
+  assert.deepEqual(parseProgramListItem("- Mavis Lorimer {paw} — The family dog"), {
+    label: "",
+    names: ["Mavis Lorimer"],
+    note: "The family dog",
+    paw: true,
+  });
+  assert.deepEqual(parseProgramListItem("- *On Friendship*, by Robert Johnson — Read by Connie"), {
+    label: "",
+    names: ["*On Friendship*, by Robert Johnson"],
+    note: "Read by Connie",
+    paw: false,
+  });
+});
+
+test("weddingPartyRoles groups by title in order, plural when shared, without the officiant", () => {
+  const roles = weddingPartyRoles([
+    { name: "Steph", title: "Officiant" },
+    { name: "Andrew", title: "Best Man" },
+    { name: "Mark", title: "Groomsman" },
+    { name: "Natalie", title: "Bridesmaid" },
+    { name: "Alec", title: "Groomsman" },
+    { name: "Alanna", title: "Bridesmaid" },
+  ]);
+  assert.deepEqual(
+    roles.map((role) => [role.label, role.names]),
+    [
+      ["Best Man", ["Andrew"]],
+      ["Groomsmen", ["Mark", "Alec"]],
+      ["Bridesmaids", ["Natalie", "Alanna"]],
+    ],
+  );
+});
+
+test("parseProgram builds headings, merged role lists and notices", () => {
+  const [ceremony] = parseProgram(
+    "### Ceremony\n5:00 pm\n\n> Unplugged\n>\n> Phones away.\n\n#### Party\n\n{wedding-party}\n\n- Ring Bearer: Nala {paw}\n\n- Ann — Aunt\n",
+    {
+      weddingParty: [{ label: "Best Man", names: ["Andrew"], note: "", paw: false }],
+    },
+  );
+  assert.deepEqual(
+    ceremony.details.map((detail) => detail.type),
+    ["notice", "heading", "list", "list"],
+  );
+  assert.deepEqual(ceremony.details[0], { type: "notice", title: "Unplugged", body: ["Phones away."] });
+  const roles = ceremony.details[2];
+  assert.ok(roles.type === "list" && roles.style === "roles");
+  assert.deepEqual(
+    roles.items.map((item) => item.label),
+    ["Best Man", "Ring Bearer"],
+  );
+  const [columns] = parseProgram("### C\n5:00 pm\n\nLeft\n- Ann — Aunt\n\nRight\n- Bob — Uncle\n");
+  assert.deepEqual(
+    columns.details.map((detail) => (detail.type === "list" ? detail.caption : null)),
+    ["Left", "Right"],
+  );
+  // Without a wedding party to fill it, the directive drops out.
+  assert.deepEqual(parseProgram("### C\n5:00 pm\n\n{wedding-party}\n")[0].details, []);
+  assert.deepEqual(parseProgramNotice("## Unplugged\n\nPhones away.\n"), { title: "Unplugged", body: ["Phones away."] });
+});
+
+test("unpluggedNoticeDue until 5:30 pm on the wedding day", () => {
+  assert.equal(unpluggedNoticeDue(new Date("2026-11-29T12:00:00Z").getTime()), true); // weeks before
+  assert.equal(unpluggedNoticeDue(new Date("2026-12-12T23:29:00Z").getTime()), true); // 5:29 pm
+  assert.equal(unpluggedNoticeDue(new Date("2026-12-12T23:30:00Z").getTime()), false); // 5:30 pm
 });

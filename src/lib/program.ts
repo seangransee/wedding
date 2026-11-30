@@ -12,9 +12,26 @@ export type ProgramItem = {
   details: ProgramDetail[];
 };
 
-export type ProgramDetail = { type: "text"; text: string } | { type: "image"; src: string; alt: string };
+/** One line of a details list: "Role: Name" (label above the names) or "Name — note" (note below). */
+export type ProgramListItem = { label: string; names: string[]; note: string; paw: boolean };
+
+/** A boxed notice: the unplugged-ceremony note in the details, and the pop-up (from its own Markdown file). */
+export type ProgramNotice = { title: string; body: string[] };
+
+export type ProgramDetail =
+  | { type: "text"; text: string }
+  | { type: "image"; src: string; alt: string }
+  | { type: "heading"; text: string }
+  | { type: "list"; style: "roles" | "names"; items: ProgramListItem[]; caption?: string }
+  | ({ type: "notice" } & ProgramNotice);
+
+export type ProgramContent = {
+  /** What `{wedding-party}` in the details stands for: the wedding party's roles and names. */
+  weddingParty?: ProgramListItem[];
+};
 
 const IMAGE_PATTERN = /^!\[([^\]]*)\]\(\s*(\S+?)\s*\)$/;
+const PAW_TOKEN = /\s*\{paw\}\s*/g;
 
 /** The wedding day in Chicago, and when the evening ends (midnight). */
 export const PROGRAM_DATE = "2026-12-12";
@@ -35,12 +52,76 @@ export function parseProgramTime(value: string): number | null {
   return hour24 < 4 ? minutes + 24 * 60 : minutes;
 }
 
+/** "- Officiant: Stephanie Nader", "- Nala — Ring Bearer {paw}" style list lines. */
+export function parseProgramListItem(line: string): ProgramListItem {
+  const raw = line.replace(/^[-*]\s+/, "").trim();
+  const paw = /\{paw\}/.test(raw);
+  const text = raw.replace(PAW_TOKEN, " ").trim();
+  const role = /^([^:*]+):\s+(.+)$/.exec(text);
+  if (role) return { label: role[1].trim(), names: [role[2].trim()], note: "", paw };
+  const [name, ...note] = text.split(/\s+[—–-]\s+/);
+  return { label: "", names: [name.trim()], note: note.join(" — ").trim(), paw };
+}
+
+/** Group the wedding party by title, in order, e.g. two Groomsman entries become one "Groomsmen" line. */
+export function weddingPartyRoles(members: { name: string; title: string }[]): ProgramListItem[] {
+  const roles = new Map<string, string[]>();
+  for (const { name, title } of members) {
+    if (!title || /^officiant$/i.test(title)) continue;
+    roles.set(title, [...(roles.get(title) ?? []), name]);
+  }
+  return [...roles].map(([title, names]) => ({
+    label: names.length > 1 ? (/man$/i.test(title) ? title.replace(/man$/i, "men") : `${title}s`) : title,
+    names,
+    note: "",
+    paw: false,
+  }));
+}
+
+/** A notice file: a `##` title, then paragraphs. */
+export function parseProgramNotice(markdown: string): ProgramNotice {
+  const paragraphs = markdown
+    .replace(/\r\n/g, "\n")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim().replace(/\s*\n\s*/g, " "))
+    .filter(Boolean);
+  const [heading = "", ...body] = paragraphs;
+  return { title: heading.replace(/^#+\s*/, ""), body };
+}
+
+function parseDetail(paragraph: string, content: ProgramContent): ProgramDetail | null {
+  const lines = paragraph.split("\n").map((line) => line.trim());
+  const isItem = (line: string) => /^[-*]\s+/.test(line);
+  // A list, optionally under a one-line caption (two captioned lists in a row sit side by side).
+  const captioned = lines.length > 1 && !isItem(lines[0]) && lines.slice(1).every(isItem);
+  if (captioned || lines.every(isItem)) {
+    const items = lines.slice(captioned ? 1 : 0).map(parseProgramListItem);
+    const style = items.every((item) => item.label) ? "roles" : "names";
+    return captioned ? { type: "list", style, items, caption: lines[0] } : { type: "list", style, items };
+  }
+  if (lines.every((line) => line.startsWith(">"))) {
+    return { type: "notice", ...parseProgramNotice(lines.map((line) => line.replace(/^>\s?/, "")).join("\n")) };
+  }
+  const text = lines.join(" ");
+  if (text === "{wedding-party}") {
+    return content.weddingParty?.length ? { type: "list", style: "roles", items: content.weddingParty } : null;
+  }
+  const heading = /^####\s+(.+)$/.exec(text);
+  if (heading) return { type: "heading", text: heading[1].trim() };
+  const image = IMAGE_PATTERN.exec(text);
+  return image ? { type: "image", alt: image[1], src: image[2] } : { type: "text", text };
+}
+
 /**
  * Each `###` heading is an event title. The first line under it is its time ("5:00 pm") and any lines directly
  * below the time are its subtitle. After a blank line, each paragraph is part of the event's expandable details:
- * text, or an image written as `![Description](/path/to/image.webp)`.
+ * text; an image written as `![Description](/path/to/image.webp)`; a `####` subheading; a `-` list of
+ * "Role: Name" lines (shown as role over name) or "Name — note" lines (note under the name), optionally under a
+ * one-line caption (two captioned lists in a row become side-by-side columns), where `{paw}` adds a
+ * small paw print; a `>` quote, its first line a title, for a framed note; or `{wedding-party}` for the wedding party's
+ * roles (merged with a roles list right after it).
  */
-export function parseProgram(markdown: string): ProgramItem[] {
+export function parseProgram(markdown: string, content: ProgramContent = {}): ProgramItem[] {
   const items: ProgramItem[] = [];
   const blocks = markdown.replace(/\r\n/g, "\n").split(/^###\s+/m).slice(1);
 
@@ -57,11 +138,22 @@ export function parseProgram(markdown: string): ProgramItem[] {
     if (startMinutes === null) {
       throw new Error(`content/program.md: "${title}" needs a time like "5:00 pm" as its first line.`);
     }
-    const details = paragraphs.slice(1).map((paragraph): ProgramDetail => {
-      const text = paragraph.replace(/\s*\n\s*/g, " ");
-      const image = IMAGE_PATTERN.exec(text);
-      return image ? { type: "image", alt: image[1], src: image[2] } : { type: "text", text };
-    });
+    const details: ProgramDetail[] = [];
+    for (const paragraph of paragraphs.slice(1)) {
+      const detail = parseDetail(paragraph, content);
+      const previous = details.at(-1);
+      if (
+        detail?.type === "list" &&
+        previous?.type === "list" &&
+        previous.style === detail.style &&
+        !detail.caption &&
+        !previous.caption
+      ) {
+        details[details.length - 1] = { ...previous, items: [...previous.items, ...detail.items] };
+      } else if (detail) {
+        details.push(detail);
+      }
+    }
     items.push({ title, time: timeLine, startMinutes, subtitle: subtitle.filter(Boolean), details });
   }
 
@@ -112,6 +204,13 @@ export function autoOpenProgramIndex(items: ProgramItem[], now: Date): number {
   if (current === -1) return -1;
   if (items[current].details.length > 0) return current;
   return items[current + 1]?.details.length ? current + 1 : -1;
+}
+
+/** The unplugged-ceremony notice pops up for anyone opening the program before cocktail hour (5:30 pm). */
+export const UNPLUGGED_UNTIL_MINUTES = 17 * 60 + 30;
+
+export function unpluggedNoticeDue(now: number): boolean {
+  return now < programMomentAt(UNPLUGGED_UNTIL_MINUTES).getTime();
 }
 
 /** The moment `minutes` into the wedding day in Chicago (CST, UTC-6, in December). */

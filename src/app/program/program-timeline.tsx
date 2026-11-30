@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useState, useSyncExternalStore } from "react";
-import { autoOpenProgramIndex, currentProgramIndex, type ProgramItem } from "@/lib/program";
+import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { autoOpenProgramIndex, currentProgramIndex, type ProgramItem, type ProgramNotice } from "@/lib/program";
+import { ProgramDetails } from "./program-details";
+import { UnpluggedNotice } from "./unplugged-notice";
 
 const TICK_MS = 30_000;
 
@@ -32,94 +34,115 @@ function splitTime(time: string) {
  * `simulatedNow` (ms) replaces the real clock, for /program-admin's time scrubber: the timeline shows that moment
  * as if the page had just been opened then.
  */
-export function ProgramTimeline({ items, simulatedNow }: { items: ProgramItem[]; simulatedNow?: number }) {
+export function ProgramTimeline({
+  items,
+  notice,
+  simulatedNow,
+}: {
+  items: ProgramItem[];
+  /** The unplugged-ceremony pop-up. */
+  notice: ProgramNotice;
+  simulatedNow?: number;
+}) {
   const baseId = useId();
   const tick = useSyncExternalStore(subscribeTick, getTick, getServerSnapshot);
   const loaded = useSyncExternalStore(subscribeNever, getLoadedAt, getServerSnapshot);
   // One section open at a time. undefined until the guest taps one: until then the auto-opened section shows.
   const [chosen, setChosen] = useState<number | null | undefined>(undefined);
+  // The open section above a newly tapped one, which closes without animating.
+  const [instant, setInstant] = useState<number | null>(null);
+  // Where the tapped row was on screen, to keep it under the guest's finger as the section above it closes.
+  const anchor = useRef<{ index: number; top: number } | null>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+
+  useLayoutEffect(() => {
+    const tapped = anchor.current;
+    anchor.current = null;
+    const row = tapped && listRef.current?.children[tapped.index];
+    if (!tapped || !row) return;
+    const shift = row.getBoundingClientRect().top - tapped.top;
+    if (Math.abs(shift) > 1) window.scrollBy(0, shift);
+  }, [chosen]);
 
   const now = simulatedNow ?? (tick === null ? null : tick * TICK_MS);
   const openedAt = simulatedNow ?? loaded;
   const current = now === null ? -1 : currentProgramIndex(items, new Date(now));
   const autoOpen = openedAt === null ? -1 : autoOpenProgramIndex(items, new Date(openedAt));
+  const openIndex = chosen === undefined ? autoOpen : chosen;
+
+  function toggle(index: number, event: MouseEvent<HTMLButtonElement>) {
+    const opening = index !== openIndex;
+    anchor.current = { index, top: event.currentTarget.getBoundingClientRect().top };
+    setInstant(opening && openIndex !== null && openIndex !== -1 && openIndex < index ? openIndex : null);
+    setChosen(opening ? index : null);
+  }
 
   return (
-    <ol className="program-timeline">
-      {items.map((item, index) => {
-        const { clock, period } = splitTime(item.time);
-        const state = current === -1 ? undefined : index < current ? "past" : index === current ? "now" : undefined;
-        const expandable = item.details.length > 0;
-        const open = expandable && index === (chosen === undefined ? autoOpen : chosen);
-        const panelId = `${baseId}-${index}`;
+    <>
+      <UnpluggedNotice notice={notice} now={now} />
+      <ol className="program-timeline" ref={listRef}>
+        {items.map((item, index) => {
+          const { clock, period } = splitTime(item.time);
+          const state = current === -1 ? undefined : index < current ? "past" : index === current ? "now" : undefined;
+          const expandable = item.details.length > 0;
+          const open = expandable && index === openIndex;
+          const panelId = `${baseId}-${index}`;
 
-        const row = (
-          <>
-            <span className="program-time">
-              {clock}
-              {period ? <span className="program-period"> {period}</span> : null}
-            </span>
-            <span className="program-heading-text">
-              <span className="program-title">{item.title}</span>
-              {item.subtitle.map((line) => (
-                <span key={line} className="program-subtitle">
-                  {line}
-                </span>
-              ))}
-            </span>
-            {expandable ? <span className="program-toggle" aria-hidden="true" /> : null}
-          </>
-        );
+          const row = (
+            <>
+              <span className="program-time">
+                {clock}
+                {period ? <span className="program-period"> {period}</span> : null}
+              </span>
+              <span className="program-heading-text">
+                <span className="program-title">{item.title}</span>
+                {item.subtitle.map((line) => (
+                  <span key={line} className="program-subtitle">
+                    {line}
+                  </span>
+                ))}
+              </span>
+              {expandable ? <span className="program-toggle" aria-hidden="true" /> : null}
+            </>
+          );
 
-        return (
-          <li
-            key={`${item.time}-${item.title}`}
-            className="program-item"
-            data-state={state}
-            data-expandable={expandable || undefined}
-            data-open={open || undefined}
-          >
-            <h3 className="program-item-heading">
+          return (
+            <li
+              key={`${item.time}-${item.title}`}
+              className="program-item"
+              data-state={state}
+              data-expandable={expandable || undefined}
+              data-open={open || undefined}
+              data-instant={index === instant || undefined}
+            >
+              <h3 className="program-item-heading">
+                {expandable ? (
+                  <button
+                    type="button"
+                    className="program-row"
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    onClick={(event) => toggle(index, event)}
+                  >
+                    {row}
+                  </button>
+                ) : (
+                  <span className="program-row">{row}</span>
+                )}
+              </h3>
               {expandable ? (
-                <button
-                  type="button"
-                  className="program-row"
-                  aria-expanded={open}
-                  aria-controls={panelId}
-                  onClick={() => setChosen(open ? null : index)}
-                >
-                  {row}
-                </button>
-              ) : (
-                <span className="program-row">{row}</span>
-              )}
-            </h3>
-            {expandable ? (
-              <div className="program-panel" id={panelId} role="region" aria-label={item.title} inert={!open}>
-                <div className="program-panel-inner">
-                  <div className="program-panel-body">
-                    {item.details.map((detail, detailIndex) =>
-                      detail.type === "image" ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- a small static asset; keep it off /_next/image
-                        <img
-                          key={detailIndex}
-                          className="program-photo"
-                          src={detail.src}
-                          alt={detail.alt}
-                        />
-                      ) : (
-                        <p key={detailIndex} className="program-detail-text">
-                          {detail.text}
-                        </p>
-                      ),
-                    )}
+                <div className="program-panel" id={panelId} role="region" aria-label={item.title} inert={!open}>
+                  <div className="program-panel-inner">
+                    <div className="program-panel-body">
+                      <ProgramDetails details={item.details} />
+                    </div>
                   </div>
                 </div>
-              </div>
-            ) : null}
-          </li>
-        );
-      })}
-    </ol>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
