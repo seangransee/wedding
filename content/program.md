@@ -74,4 +74,4 @@ Taco bar with slow-roasted pork shoulder, cilantro crema, lime, avocado, queso f
 10:30 pm
 Set 2
 
-![Rod Tuffcurls & The Bench Press](/program/rod-tuffcurls.webp)
+![Rod Tuffcurls & The Bench Press](/program/rod-tuffcurls-set-2.webp)

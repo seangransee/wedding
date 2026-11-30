@@ -490,7 +490,7 @@ button.program-row:focus-visible {
 }
 
 .program-photo {
-  aspect-ratio: 1200 / 445;
+  /* Each photo keeps its own shape (they're loaded eagerly, so a panel opens at its final height). */
   display: block;
   height: auto;
   width: 100%;

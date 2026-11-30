@@ -86,7 +86,6 @@ export function ProgramDetails({ details }: { details: ProgramDetail[] }) {
             className="program-photo"
             src={detail.src}
             alt={detail.alt}
-            loading="lazy"
             decoding="async"
           />
         );
