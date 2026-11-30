@@ -460,6 +460,26 @@ button.program-row:focus-visible {
   text-wrap: balance;
 }
 
+/* A small circled V for vegetarian dishes. */
+.program-veg {
+  align-items: center;
+  border: 1px solid color-mix(in srgb, #3f7a4a 70%, transparent);
+  border-radius: 999px;
+  color: #3f7a4a;
+  display: inline-flex;
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 0.6rem;
+  font-style: normal;
+  font-weight: 700;
+  height: 1.05rem;
+  justify-content: center;
+  line-height: 1;
+  margin-left: 0.4em;
+  text-decoration: none;
+  vertical-align: 0.12em;
+  width: 1.05rem;
+}
+
 .program-paw {
   display: inline-block;
   fill: color-mix(in srgb, var(--program-accent) 65%, transparent);

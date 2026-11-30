@@ -13,7 +13,7 @@ export type ProgramItem = {
 };
 
 /** One line of a details list: "Role: Name" (label above the names) or "Name — note" (note below). */
-export type ProgramListItem = { label: string; names: string[]; note: string; paw: boolean };
+export type ProgramListItem = { label: string; names: string[]; note: string; paw: boolean; vegetarian: boolean };
 
 /** A boxed notice: the unplugged-ceremony note in the details, and the pop-up (from its own Markdown file). */
 export type ProgramNotice = { title: string; body: string[] };
@@ -31,7 +31,7 @@ export type ProgramContent = {
 };
 
 const IMAGE_PATTERN = /^!\[([^\]]*)\]\(\s*(\S+?)\s*\)$/;
-const PAW_TOKEN = /\s*\{paw\}\s*/g;
+const MARKER_TOKEN = /\s*\{(?:paw|veg)\}\s*/g;
 
 /** The wedding day in Chicago, and when the evening ends (midnight). */
 export const PROGRAM_DATE = "2026-12-12";
@@ -56,11 +56,12 @@ export function parseProgramTime(value: string): number | null {
 export function parseProgramListItem(line: string): ProgramListItem {
   const raw = line.replace(/^[-*]\s+/, "").trim();
   const paw = /\{paw\}/.test(raw);
-  const text = raw.replace(PAW_TOKEN, " ").trim();
+  const vegetarian = /\{veg\}/.test(raw);
+  const text = raw.replace(MARKER_TOKEN, " ").trim();
   const role = /^([^:*]+):\s+(.+)$/.exec(text);
-  if (role) return { label: role[1].trim(), names: [role[2].trim()], note: "", paw };
+  if (role) return { label: role[1].trim(), names: [role[2].trim()], note: "", paw, vegetarian };
   const [name, ...note] = text.split(/\s+[—–-]\s+/);
-  return { label: "", names: [name.trim()], note: note.join(" — ").trim(), paw };
+  return { label: "", names: [name.trim()], note: note.join(" — ").trim(), paw, vegetarian };
 }
 
 /** Group the wedding party by title, in order, e.g. two Groomsman entries become one "Groomsmen" line. */
@@ -75,6 +76,7 @@ export function weddingPartyRoles(members: { name: string; title: string }[]): P
     names,
     note: "",
     paw: false,
+    vegetarian: false,
   }));
 }
 
@@ -118,7 +120,7 @@ function parseDetail(paragraph: string, content: ProgramContent): ProgramDetail 
  * text; an image written as `![Description](/path/to/image.webp)`; a `####` subheading; a `-` list of
  * "Role: Name" lines (shown as role over name) or "Name — note" lines (note under the name), optionally under a
  * one-line caption (two captioned lists in a row become side-by-side columns), where `{paw}` adds a
- * small paw print; a `>` quote, its first line a title, for a framed note; or `{wedding-party}` for the wedding party's
+ * small paw print and `{veg}` a vegetarian mark; a `>` quote, its first line a title, for a framed note; or `{wedding-party}` for the wedding party's
  * roles (merged with a roles list right after it).
  */
 export function parseProgram(markdown: string, content: ProgramContent = {}): ProgramItem[] {

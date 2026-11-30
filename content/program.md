@@ -48,7 +48,12 @@ Sean's Loved Ones
 ### Cocktail Hour
 5:30 pm
 
-Placeholder: where cocktails are served, the signature drinks, and passed hors d'oeuvres.
+#### Passed Hors d'Oeuvres
+
+- Spicy Lime Shrimp Ceviche Spoons — Lime, cilantro
+- Sesame Seared Tuna — Seaweed salad, wasabi aioli
+- Caprese Skewer {veg} — Mozzarella, basil, tomato
+- Beef Wellington — Dijon mustard
 
 ### Dinner
 6:30 pm

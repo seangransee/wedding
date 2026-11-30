@@ -30,6 +30,11 @@ function Names({ item }: { item: ProgramListItem }) {
         <span key={name} className="program-list-name">
           {inline(name)}
           {item.paw && index === item.names.length - 1 ? <PawPrint /> : null}
+          {item.vegetarian && index === item.names.length - 1 ? (
+            <abbr className="program-veg" title="Vegetarian" aria-label="vegetarian">
+              V
+            </abbr>
+          ) : null}
         </span>
       ))}
     </>

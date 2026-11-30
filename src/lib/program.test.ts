@@ -100,18 +100,23 @@ test("parseProgramListItem reads roles, notes and paw prints", () => {
     names: ["Stephanie Nader"],
     note: "",
     paw: false,
+    vegetarian: false,
   });
   assert.deepEqual(parseProgramListItem("- Mavis Lorimer {paw} — The family dog"), {
     label: "",
     names: ["Mavis Lorimer"],
     note: "The family dog",
     paw: true,
+    vegetarian: false,
   });
+  assert.equal(parseProgramListItem("- Caprese Skewer {veg} — Mozzarella").vegetarian, true);
+  assert.equal(parseProgramListItem("- Caprese Skewer {veg} — Mozzarella").names[0], "Caprese Skewer");
   assert.deepEqual(parseProgramListItem("- *On Friendship*, by Robert Johnson — Read by Connie"), {
     label: "",
     names: ["*On Friendship*, by Robert Johnson"],
     note: "Read by Connie",
     paw: false,
+    vegetarian: false,
   });
 });
 
@@ -138,7 +143,7 @@ test("parseProgram builds headings, merged role lists and notices", () => {
   const [ceremony] = parseProgram(
     "### Ceremony\n5:00 pm\n\n> Unplugged\n>\n> Phones away.\n\n#### Party\n\n{wedding-party}\n\n- Ring Bearer: Nala {paw}\n\n- Ann — Aunt\n",
     {
-      weddingParty: [{ label: "Best Man", names: ["Andrew"], note: "", paw: false }],
+      weddingParty: [{ label: "Best Man", names: ["Andrew"], note: "", paw: false, vegetarian: false }],
     },
   );
   assert.deepEqual(
