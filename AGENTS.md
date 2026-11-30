@@ -7,6 +7,7 @@ Next.js app for Sean and Lexi's wedding website. The app has four main surfaces:
 - `/:slug` - guest-specific invitation and RSVP page.
 - `/admin` - password-gated guest/RSVP management spreadsheet, with `/admin/photos` (gallery manager), `/admin/seating` (seating chart), `/program` (Program), and `/program-admin` (Program preview) linked from its header.
 - `/program` - the wedding-day program guests open from a QR code at the reception, in place of a printed program. It is `noindex`. From 5:00 pm CT on Dec 12 (checked on the client, so cached pages update on time) a solid pink "View the program" button appears at the top of the public/invitation pages' sticky nav (`src/app/program-button.tsx`, `.guest-program-button` in `globals.css`); before then only the `/admin` header links to it. While it shows, RSVP'd guests' hero framing adds its height (`--guest-program-button-space`) to `--hero-nav-bottom`.
+- `/program-notice` - resets this browser's unplugged-notice acknowledgement (`resetUnpluggedAcknowledgement`) and replaces itself with `/program`, so the notice pops up again (only while it is still due, before 5:30 pm CT on Dec 12). `noindex`, linked from nowhere.
 - `/program-admin` - the same program with a fixed time scrubber at the bottom (4:00 pm to 12:30 am on Dec 12, 5-minute steps, plus previous/next-event buttons) to preview what a guest opening `/program` at that moment would see. Not password-gated (it shows nothing private), `noindex`, and linked only from the `/admin` header.
 
 Long-form public/invitation copy lives in Markdown files under `content/` so non-technical editors can update it without touching React code. Current files:
@@ -193,7 +194,7 @@ Be careful changing validation: database constraints, server action validation, 
 - Keep this `AGENTS.md` file current as the site changes. If routes, deployment, data model, invitation-link behavior, RSVP rules, admin workflows, styling conventions, Markdown content structure, or validation commands change, update this guide in the same work.
 - `src/lib/db.ts` maps snake_case database rows to camelCase TypeScript types. Prefer adding database access helpers there instead of scattering SQL through UI files.
 - Use `revalidatePath` for any server action that changes data visible on `/admin` or a guest slug route.
-- Keep `RESERVED_TOP_LEVEL_PATHS` in `src/proxy.ts` (currently `admin`, `photos`, `program`, `program-admin`, `savethedate`) updated if adding new top-level public routes, or a route name that matches the slug pattern may be treated as a guest link.
+- Keep `RESERVED_TOP_LEVEL_PATHS` in `src/proxy.ts` (currently `admin`, `photos`, `program`, `program-admin`, `program-notice`, `savethedate`) updated if adding new top-level public routes, or a route name that matches the slug pattern may be treated as a guest link.
 - Guest-specific metadata in `src/app/[slug]/page.tsx` uses `/{slug}/opengraph-image`; if slug routing changes, update metadata and image routing together.
 - `INVITATION_BASE_URL` in `admin-client.tsx` is hardcoded to `https://sexiwedding.com` for copied links.
 - All long-form content should be driven by Markdown files in `content/`, not hard-coded in React or TypeScript. The renderer for these files lives in `src/app/markdown-content.tsx`.
