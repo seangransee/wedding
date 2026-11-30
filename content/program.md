@@ -63,7 +63,7 @@ Placeholder: the menu, toasts, cake cutting, and first dances.
 8:30 pm
 Set 1
 
-![Rod Tuffcurls & The Bench Press](/program/rod-tuffcurls.webp)
+![Rod Tuffcurls & The Bench Press](/program/rod-tuffcurls-set-1.webp)
 
 ### Intermission & Tacos
 10:00 pm
