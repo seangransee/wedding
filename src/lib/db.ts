@@ -4,8 +4,6 @@ import { Pool, type QueryResultRow } from "pg";
 import { CONFIRMED_ATTENDEES_SQL, type ConfirmedAttendee } from "./attendee-export";
 import type { MailingAddress } from "./mailing-address";
 import {
-  DEFAULT_ROOM,
-  DEFAULT_TABLE_CAPACITY,
   defaultTableSize,
   type SeatingArea,
   type SeatingAttendee,
@@ -16,6 +14,7 @@ import {
   type SeatingSeat,
   type SeatingTable,
   type SeatingTableKind,
+  type SeatingVersion,
 } from "./seating";
 
 export type { MailingAddress } from "./mailing-address";
@@ -1259,12 +1258,6 @@ export async function saveRsvp(input: {
   ]);
 }
 
-type SeatingLayoutRow = {
-  room_width: number;
-  room_height: number;
-  table_capacity: number;
-};
-
 type SeatingTableRow = {
   id: string;
   kind: SeatingTableKind | "bucket";
@@ -1403,13 +1396,35 @@ function SEAT_PERSON_AT_TABLE_SQL(guestId: string, position: string, tableId: st
   )`;
 }
 
-export async function getSeatingChart(): Promise<SeatingChartData> {
-  const [layoutRows, tableRows, partyRows, seatRows, areaRows, labels] = await Promise.all([
-    sql().query<SeatingLayoutRow>(
-      `SELECT room_width, room_height, table_capacity
-       FROM wedding_seating_layout
-       WHERE id = 1`,
-    ),
+type SeatingVersionRow = SeatingVersion & {
+  room_width: number;
+  room_height: number;
+  table_capacity: number;
+};
+
+/** Every saved floor plan version, oldest (the first tab) first. */
+export async function listSeatingVersions() {
+  return sql().query<SeatingVersionRow>(
+    `SELECT id::text AS id, name, room_width, room_height, table_capacity
+     FROM wedding_seating_versions
+     ORDER BY created_at ASC, id ASC`,
+  );
+}
+
+/**
+ * Loads one floor plan version (the first one when versionId is missing or no
+ * longer exists). Guests and RSVPs are shared by every version.
+ */
+export async function getSeatingChart(requestedVersionId?: string | null): Promise<SeatingChartData> {
+  const versionRows = await listSeatingVersions();
+  const layout = versionRows.find((row) => row.id === requestedVersionId) ?? versionRows[0];
+
+  if (!layout) {
+    throw new Error("There are no seating chart versions. Run npm run db:migrate.");
+  }
+
+  const versionId = layout.id;
+  const [tableRows, partyRows, seatRows, areaRows, labels] = await Promise.all([
     sql().query<SeatingTableRow>(
       `SELECT
          id::text AS id,
@@ -1424,7 +1439,9 @@ export async function getSeatingChart(): Promise<SeatingChartData> {
          bubble,
          (extract(epoch FROM created_at) * 1000)::float8 AS created_at_ms
        FROM wedding_seating_tables
+       WHERE version_id = $1::uuid
        ORDER BY created_at ASC, id ASC`,
+      [versionId],
     ),
     sql().query<SeatingPartyRow>(
       `SELECT
@@ -1450,7 +1467,10 @@ export async function getSeatingChart(): Promise<SeatingChartData> {
          ) AS attendees,
          s.table_id::text AS table_id,
          (extract(epoch FROM s.assigned_at) * 1000)::float8 AS assigned_at_ms,
-         EXISTS (SELECT 1 FROM wedding_seating_splits split WHERE split.guest_id = g.id) AS split,
+         EXISTS (
+           SELECT 1 FROM wedding_seating_splits split
+           WHERE split.guest_id = g.id AND split.version_id = $1::uuid
+         ) AS split,
          (
            SELECT COALESCE(
              json_agg(
@@ -1464,34 +1484,35 @@ export async function getSeatingChart(): Promise<SeatingChartData> {
              '[]'::json
            ) #>> '{}'
            FROM wedding_seating_person_assignments person
-           WHERE person.guest_id = g.id
+           WHERE person.guest_id = g.id AND person.version_id = $1::uuid
          ) AS people
        FROM wedding_guests g
        LEFT JOIN wedding_rsvps r ON r.guest_id = g.id
        LEFT JOIN wedding_rsvp_attendees a ON a.rsvp_id = r.id
-       LEFT JOIN wedding_seating_assignments s ON s.guest_id = g.id
-       GROUP BY g.id, r.id, s.guest_id
+       LEFT JOIN wedding_seating_assignments s ON s.guest_id = g.id AND s.version_id = $1::uuid
+       GROUP BY g.id, r.id, s.version_id, s.guest_id
        ORDER BY g.sort_order ASC, g.id ASC`,
+      [versionId],
     ),
     sql().query<SeatingSeatRow>(
       `SELECT seat.table_id::text AS table_id, seat.seat_number, seat.guest_id, seat.person_position
        FROM wedding_seating_seats seat
-       WHERE ${SEAT_PERSON_AT_TABLE_SQL("seat.guest_id", "seat.person_position", "seat.table_id")}
+       WHERE seat.version_id = $1::uuid
+         AND ${SEAT_PERSON_AT_TABLE_SQL("seat.guest_id", "seat.person_position", "seat.table_id")}
        ORDER BY seat.table_id, seat.seat_number`,
+      [versionId],
     ),
-    getSeatingAreaRows(),
+    getSeatingAreaRows(versionId),
     sql().query<SeatingLabel>(`SELECT id::text, kind, value, table_id::text AS "tableId", x, y,
       (extract(epoch FROM created_at) * 1000)::float8 AS "createdAt"
-      FROM wedding_seating_labels ORDER BY created_at, id`),
+      FROM wedding_seating_labels WHERE version_id = $1::uuid ORDER BY created_at, id`, [versionId]),
   ]);
 
-  const layout = layoutRows[0];
-
   return {
-    room: layout
-      ? { width: layout.room_width, height: layout.room_height }
-      : { ...DEFAULT_ROOM },
-    tableCapacity: layout?.table_capacity ?? DEFAULT_TABLE_CAPACITY,
+    versionId,
+    versions: versionRows.map(({ id, name }) => ({ id, name })),
+    room: { width: layout.room_width, height: layout.room_height },
+    tableCapacity: layout.table_capacity,
     labels,
     tables: tablesWithLabels(tableRows
       .filter((row): row is SeatingTableRow & { kind: SeatingTableKind } => row.kind !== "bucket")
@@ -1523,19 +1544,19 @@ export async function getSeatingChart(): Promise<SeatingChartData> {
  * party is joined back together first. Exact seats at any other table are
  * cleared (they belonged to the old table).
  */
-export async function setSeatingAssignment(guestId: number, tableId: string | null) {
+export async function setSeatingAssignment(versionId: string, guestId: number, tableId: string | null) {
   if (tableId === null) {
     // Data-modifying CTEs always run to completion, even when unreferenced.
     await sql().query(
       `WITH unsplit AS (
-         DELETE FROM wedding_seating_splits WHERE guest_id = $1 RETURNING 1
+         DELETE FROM wedding_seating_splits WHERE version_id = $2::uuid AND guest_id = $1 RETURNING 1
        ),
        cleared_seats AS (
-         DELETE FROM wedding_seating_seats WHERE guest_id = $1 RETURNING 1
+         DELETE FROM wedding_seating_seats WHERE version_id = $2::uuid AND guest_id = $1 RETURNING 1
        )
        DELETE FROM wedding_seating_assignments
-       WHERE guest_id = $1`,
-      [guestId],
+       WHERE version_id = $2::uuid AND guest_id = $1`,
+      [guestId, versionId],
     );
     return true;
   }
@@ -1544,28 +1565,31 @@ export async function setSeatingAssignment(guestId: number, tableId: string | nu
     `WITH target AS (
        SELECT guest.id AS guest_id, seating_table.id AS table_id
        FROM wedding_guests guest
-       JOIN wedding_seating_tables seating_table ON seating_table.id = $2::uuid
+       JOIN wedding_seating_tables seating_table
+         ON seating_table.id = $2::uuid AND seating_table.version_id = $3::uuid
        WHERE guest.id = $1
      ),
      cleared_seats AS (
        DELETE FROM wedding_seating_seats seat
        USING target
-       WHERE seat.guest_id = target.guest_id
+       WHERE seat.version_id = $3::uuid
+         AND seat.guest_id = target.guest_id
          AND seat.table_id <> target.table_id
        RETURNING 1
      ),
      unsplit AS (
        DELETE FROM wedding_seating_splits split
        USING target
-       WHERE split.guest_id = target.guest_id
+       WHERE split.version_id = $3::uuid
+         AND split.guest_id = target.guest_id
        RETURNING 1
      )
-     INSERT INTO wedding_seating_assignments (guest_id, table_id)
-     SELECT target.guest_id, target.table_id
+     INSERT INTO wedding_seating_assignments (version_id, guest_id, table_id)
+     SELECT $3::uuid, target.guest_id, target.table_id
      FROM target,
        (SELECT count(*) FROM cleared_seats) AS cleared_count,
        (SELECT count(*) FROM unsplit) AS unsplit_count
-     ON CONFLICT (guest_id) DO UPDATE SET
+     ON CONFLICT (version_id, guest_id) DO UPDATE SET
        table_id = EXCLUDED.table_id,
        assigned_at = CASE
          WHEN wedding_seating_assignments.table_id = EXCLUDED.table_id
@@ -1573,7 +1597,7 @@ export async function setSeatingAssignment(guestId: number, tableId: string | nu
          ELSE now()
        END
      RETURNING guest_id`,
-    [guestId, tableId],
+    [guestId, tableId, versionId],
   );
 
   return rows.length > 0;
@@ -1585,34 +1609,35 @@ export async function setSeatingAssignment(guestId: number, tableId: string | nu
  * party's people all start unseated. Returns false when the guest no longer
  * exists. Splitting an already-split party is a no-op.
  */
-export async function splitSeatingParty(guestId: number, peopleCount: number) {
+export async function splitSeatingParty(versionId: string, guestId: number, peopleCount: number) {
   const rows = await sql().query<{ guest_exists: boolean }>(
     `WITH guest AS (
        SELECT id FROM wedding_guests WHERE id = $1
      ),
      split AS (
-       INSERT INTO wedding_seating_splits (guest_id)
-       SELECT id FROM guest
-       ON CONFLICT (guest_id) DO NOTHING
+       INSERT INTO wedding_seating_splits (version_id, guest_id)
+       SELECT $3::uuid, id FROM guest
+       ON CONFLICT (version_id, guest_id) DO NOTHING
        RETURNING guest_id
      ),
      current_table AS (
-       SELECT table_id, assigned_at FROM wedding_seating_assignments WHERE guest_id = $1
+       SELECT table_id, assigned_at FROM wedding_seating_assignments
+       WHERE version_id = $3::uuid AND guest_id = $1
      ),
      people AS (
-       INSERT INTO wedding_seating_person_assignments (guest_id, person_position, table_id, assigned_at)
-       SELECT split.guest_id, position, current_table.table_id, current_table.assigned_at
+       INSERT INTO wedding_seating_person_assignments (version_id, guest_id, person_position, table_id, assigned_at)
+       SELECT $3::uuid, split.guest_id, position, current_table.table_id, current_table.assigned_at
        FROM split, current_table, generate_series(1, $2::integer) AS position
-       ON CONFLICT (guest_id, person_position) DO NOTHING
+       ON CONFLICT (version_id, guest_id, person_position) DO NOTHING
        RETURNING 1
      ),
      whole_party AS (
        DELETE FROM wedding_seating_assignments
-       WHERE guest_id IN (SELECT guest_id FROM split)
+       WHERE version_id = $3::uuid AND guest_id IN (SELECT guest_id FROM split)
        RETURNING 1
      )
      SELECT EXISTS (SELECT 1 FROM guest) AS guest_exists`,
-    [guestId, peopleCount],
+    [guestId, peopleCount, versionId],
   );
 
   return rows[0]?.guest_exists ?? false;
@@ -1623,21 +1648,28 @@ export async function splitSeatingParty(guestId: number, peopleCount: number) {
  * is null. Moving clears their exact seat at the old table. Returns false when
  * the party isn't split anymore (or the table is gone).
  */
-export async function setSeatingPersonAssignment(guestId: number, position: number, tableId: string | null) {
+export async function setSeatingPersonAssignment(
+  versionId: string,
+  guestId: number,
+  position: number,
+  tableId: string | null,
+) {
   if (tableId === null) {
     const rows = await sql().query<{ is_split: boolean }>(
       `WITH removed AS (
          DELETE FROM wedding_seating_person_assignments
-         WHERE guest_id = $1 AND person_position = $2
+         WHERE version_id = $3::uuid AND guest_id = $1 AND person_position = $2
          RETURNING 1
        ),
        cleared_seats AS (
          DELETE FROM wedding_seating_seats
-         WHERE guest_id = $1 AND person_position = $2
+         WHERE version_id = $3::uuid AND guest_id = $1 AND person_position = $2
          RETURNING 1
        )
-       SELECT EXISTS (SELECT 1 FROM wedding_seating_splits WHERE guest_id = $1) AS is_split`,
-      [guestId, position],
+       SELECT EXISTS (
+         SELECT 1 FROM wedding_seating_splits WHERE version_id = $3::uuid AND guest_id = $1
+       ) AS is_split`,
+      [guestId, position, versionId],
     );
 
     return rows[0]?.is_split ?? false;
@@ -1647,21 +1679,23 @@ export async function setSeatingPersonAssignment(guestId: number, position: numb
     `WITH target AS (
        SELECT split.guest_id, seating_table.id AS table_id
        FROM wedding_seating_splits split
-       JOIN wedding_seating_tables seating_table ON seating_table.id = $3::uuid
-       WHERE split.guest_id = $1
+       JOIN wedding_seating_tables seating_table
+         ON seating_table.id = $3::uuid AND seating_table.version_id = $4::uuid
+       WHERE split.version_id = $4::uuid AND split.guest_id = $1
      ),
      cleared_seats AS (
        DELETE FROM wedding_seating_seats seat
        USING target
-       WHERE seat.guest_id = target.guest_id
+       WHERE seat.version_id = $4::uuid
+         AND seat.guest_id = target.guest_id
          AND seat.person_position = $2
          AND seat.table_id <> target.table_id
        RETURNING 1
      )
-     INSERT INTO wedding_seating_person_assignments (guest_id, person_position, table_id)
-     SELECT target.guest_id, $2, target.table_id
+     INSERT INTO wedding_seating_person_assignments (version_id, guest_id, person_position, table_id)
+     SELECT $4::uuid, target.guest_id, $2, target.table_id
      FROM target, (SELECT count(*) FROM cleared_seats) AS cleared_count
-     ON CONFLICT (guest_id, person_position) DO UPDATE SET
+     ON CONFLICT (version_id, guest_id, person_position) DO UPDATE SET
        table_id = EXCLUDED.table_id,
        assigned_at = CASE
          WHEN wedding_seating_person_assignments.table_id = EXCLUDED.table_id
@@ -1669,7 +1703,7 @@ export async function setSeatingPersonAssignment(guestId: number, position: numb
          ELSE now()
        END
      RETURNING guest_id`,
-    [guestId, position, tableId],
+    [guestId, position, tableId, versionId],
   );
 
   return rows.length > 0;
@@ -1681,6 +1715,7 @@ export async function setSeatingPersonAssignment(guestId: number, position: numb
  * their own capacity and size.
  */
 export async function createSeatingTable(input: {
+  versionId: string;
   id: string;
   number: string;
   name: string;
@@ -1690,38 +1725,50 @@ export async function createSeatingTable(input: {
 }) {
   if (input.rect) {
     await sql().query(
-      `INSERT INTO wedding_seating_tables (id, kind, number, name, capacity, x, y, width, height)
-       VALUES ($1::uuid, 'rect', $2, $3, $4, $5, $6, $7, $8)
+      `INSERT INTO wedding_seating_tables (version_id, id, kind, number, name, capacity, x, y, width, height)
+       SELECT id, $1::uuid, 'rect', $2, $3, $4, $5, $6, $7, $8
+       FROM wedding_seating_versions WHERE id = $9::uuid
        ON CONFLICT (id) DO NOTHING`,
-      [input.id, input.number, input.name, input.rect.capacity, input.x, input.y, input.rect.width, input.rect.height],
+      [
+        input.id,
+        input.number,
+        input.name,
+        input.rect.capacity,
+        input.x,
+        input.y,
+        input.rect.width,
+        input.rect.height,
+        input.versionId,
+      ],
     );
     return;
   }
 
   await sql().query(
-    `INSERT INTO wedding_seating_tables (id, kind, number, name, capacity, x, y)
-     VALUES (
-       $1::uuid,
-       'round',
-       $2,
-       $3,
-       COALESCE((SELECT table_capacity FROM wedding_seating_layout WHERE id = 1), $4),
-       $5,
-       $6
-     )
+    `INSERT INTO wedding_seating_tables (version_id, id, kind, number, name, capacity, x, y)
+     SELECT id, $1::uuid, 'round', $2, $3, table_capacity, $4, $5
+     FROM wedding_seating_versions WHERE id = $6::uuid
      ON CONFLICT (id) DO NOTHING`,
-    [input.id, input.number, input.name, DEFAULT_TABLE_CAPACITY, input.x, input.y],
+    [input.id, input.number, input.name, input.x, input.y, input.versionId],
   );
 }
 
 /** Idempotent: retrying with the same client-generated id is a no-op. */
-export async function createSeatingBucket(input: { id: string; name: string; x: number; y: number; bubble: boolean }) {
+export async function createSeatingBucket(input: {
+  versionId: string;
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  bubble: boolean;
+}) {
   // Capacity is unused for buckets; 30 just satisfies the column's check.
   await sql().query(
-    `INSERT INTO wedding_seating_tables (id, kind, number, name, capacity, x, y, bubble)
-     VALUES ($1::uuid, 'bucket', '', $2, 30, $3, $4, $5)
+    `INSERT INTO wedding_seating_tables (version_id, id, kind, number, name, capacity, x, y, bubble)
+     SELECT id, $1::uuid, 'bucket', '', $2, 30, $3, $4, $5
+     FROM wedding_seating_versions WHERE id = $6::uuid
      ON CONFLICT (id) DO NOTHING`,
-    [input.id, input.name, input.x, input.y, input.bubble],
+    [input.id, input.name, input.x, input.y, input.bubble, input.versionId],
   );
 }
 
@@ -1815,7 +1862,12 @@ export async function replaceSeatingTableSeats(
   seats: Array<{ seatNumber: number; partyId: number; position: number }>,
 ) {
   const rows = await sql().query<{ table_exists: boolean; saved_count: number }>(
-    `WITH input_seats AS (
+    `WITH target_table AS (
+       SELECT id, version_id, capacity
+       FROM wedding_seating_tables
+       WHERE id = $1::uuid AND kind <> 'bucket'
+     ),
+     input_seats AS (
        SELECT DISTINCT ON (seat_number) seat_number, guest_id, person_position
        FROM unnest($2::integer[], $3::integer[], $4::integer[])
          AS input(seat_number, guest_id, person_position)
@@ -1826,25 +1878,26 @@ export async function replaceSeatingTableSeats(
          input_seats.guest_id,
          input_seats.person_position
        FROM input_seats
-       JOIN wedding_seating_tables seating_table
-         ON seating_table.id = $1::uuid
-        AND seating_table.kind <> 'bucket'
-        AND input_seats.seat_number BETWEEN 1 AND seating_table.capacity
+       JOIN target_table seating_table
+         ON input_seats.seat_number BETWEEN 1 AND seating_table.capacity
        WHERE input_seats.person_position BETWEEN 1 AND 10
          AND ${SEAT_PERSON_AT_TABLE_SQL("input_seats.guest_id", "input_seats.person_position", "$1::uuid")}
      ),
      deleted AS (
        DELETE FROM wedding_seating_seats seat
        WHERE seat.table_id = $1::uuid
-          OR (seat.guest_id, seat.person_position) IN (
-            SELECT guest_id, person_position FROM valid_seats
+          OR (
+            seat.version_id = (SELECT version_id FROM target_table)
+            AND (seat.guest_id, seat.person_position) IN (
+              SELECT guest_id, person_position FROM valid_seats
+            )
           )
        RETURNING 1
      ),
      inserted AS (
-       INSERT INTO wedding_seating_seats (table_id, seat_number, guest_id, person_position)
-       SELECT $1::uuid, valid_seats.seat_number, valid_seats.guest_id, valid_seats.person_position
-       FROM valid_seats, (SELECT count(*) FROM deleted) AS deleted_count
+       INSERT INTO wedding_seating_seats (version_id, table_id, seat_number, guest_id, person_position)
+       SELECT target_table.version_id, $1::uuid, valid_seats.seat_number, valid_seats.guest_id, valid_seats.person_position
+       FROM valid_seats, target_table, (SELECT count(*) FROM deleted) AS deleted_count
        RETURNING 1
      )
      SELECT
@@ -1893,16 +1946,18 @@ export async function deleteSeatingTableById(id: string) {
   return result?.kind === "sweetheart" ? "protected" : "not_found";
 }
 
-export async function updateSeatingRoomSize(width: number, height: number) {
-  await sql().query(
-    `INSERT INTO wedding_seating_layout (id, room_width, room_height)
-     VALUES (1, $1, $2)
-     ON CONFLICT (id) DO UPDATE SET
-       room_width = EXCLUDED.room_width,
-       room_height = EXCLUDED.room_height,
-       updated_at = now()`,
-    [width, height],
+export async function updateSeatingRoomSize(versionId: string, width: number, height: number) {
+  const rows = await sql().query<{ id: string }>(
+    `UPDATE wedding_seating_versions
+     SET room_width = $2,
+         room_height = $3,
+         updated_at = now()
+     WHERE id = $1::uuid
+     RETURNING id`,
+    [versionId, width, height],
   );
+
+  return rows.length > 0;
 }
 
 /**
@@ -1910,30 +1965,36 @@ export async function updateSeatingRoomSize(width: number, height: number) {
  * seats past the new capacity are kept but ignored (reads filter them), so
  * raising the number again brings them back.
  */
-export async function updateSeatingTableCapacity(capacity: number) {
-  await sql().query(
+export async function updateSeatingTableCapacity(versionId: string, capacity: number) {
+  const rows = await sql().query<{ version_exists: boolean }>(
     `WITH layout AS (
-       INSERT INTO wedding_seating_layout (id, table_capacity)
-       VALUES (1, $1)
-       ON CONFLICT (id) DO UPDATE SET
-         table_capacity = EXCLUDED.table_capacity,
-         updated_at = now()
+       UPDATE wedding_seating_versions
+       SET table_capacity = $1,
+           updated_at = now()
+       WHERE id = $2::uuid
        RETURNING id
+     ),
+     tables AS (
+       UPDATE wedding_seating_tables
+       SET capacity = $1,
+           updated_at = now()
+       WHERE version_id IN (SELECT id FROM layout)
+         AND kind = 'round'
+         AND capacity <> $1
+       RETURNING 1
      )
-     UPDATE wedding_seating_tables
-     SET capacity = $1,
-         updated_at = now()
-     WHERE kind = 'round'
-       AND capacity <> $1`,
-    [capacity],
+     SELECT EXISTS (SELECT 1 FROM layout) AS version_exists, (SELECT count(*) FROM tables) AS updated`,
+    [capacity, versionId],
   );
+
+  return rows[0]?.version_exists ?? false;
 }
 
 /**
  * Floor areas (stage, dance floor). Reads as none until migration 019 has run,
  * so the rest of the seating chart keeps working while a deploy migrates.
  */
-async function getSeatingAreaRows() {
+async function getSeatingAreaRows(versionId: string) {
   try {
     return await sql().query<SeatingAreaRow>(
       `SELECT
@@ -1945,7 +2006,9 @@ async function getSeatingAreaRows() {
          height,
          (extract(epoch FROM created_at) * 1000)::float8 AS created_at_ms
        FROM wedding_seating_areas
+       WHERE version_id = $1::uuid
        ORDER BY created_at ASC, id ASC`,
+      [versionId],
     );
   } catch (error) {
     if (error instanceof Error && /relation "wedding_seating_areas" does not exist/i.test(error.message)) {
@@ -1957,6 +2020,7 @@ async function getSeatingAreaRows() {
 
 /** Idempotent: retrying with the same client-generated id is a no-op. */
 export async function createSeatingArea(input: {
+  versionId: string;
   id: string;
   name: string;
   x: number;
@@ -1965,10 +2029,11 @@ export async function createSeatingArea(input: {
   height: number;
 }) {
   await sql().query(
-    `INSERT INTO wedding_seating_areas (id, name, x, y, width, height)
-     VALUES ($1::uuid, $2, $3, $4, $5, $6)
+    `INSERT INTO wedding_seating_areas (version_id, id, name, x, y, width, height)
+     SELECT id, $1::uuid, $2, $3, $4, $5, $6
+     FROM wedding_seating_versions WHERE id = $7::uuid
      ON CONFLICT (id) DO NOTHING`,
-    [input.id, input.name, input.x, input.y, input.width, input.height],
+    [input.id, input.name, input.x, input.y, input.width, input.height, input.versionId],
   );
 }
 
@@ -2007,13 +2072,19 @@ export async function deleteSeatingAreaById(id: string) {
 }
 
 /** Retry-safe label creation; labels never replace other labels on a table. */
-export async function createSeatingLabels(labels: Pick<SeatingLabel, "id" | "kind" | "value">[]) {
+export async function createSeatingLabels(versionId: string, labels: Pick<SeatingLabel, "id" | "kind" | "value">[]) {
   await sql().query(
-    `INSERT INTO wedding_seating_labels (id, kind, value, created_at)
-     SELECT id::uuid, kind, value, now() + ordinal * interval '1 microsecond'
+    `INSERT INTO wedding_seating_labels (version_id, id, kind, value, created_at)
+     SELECT version.id, input.id::uuid, input.kind, input.value, now() + input.ordinal * interval '1 microsecond'
      FROM unnest($1::text[], $2::text[], $3::text[]) WITH ORDINALITY AS input(id, kind, value, ordinal)
+     JOIN wedding_seating_versions version ON version.id = $4::uuid
      ON CONFLICT (id) DO NOTHING`,
-    [labels.map((label) => label.id), labels.map((label) => label.kind), labels.map((label) => label.value)],
+    [
+      labels.map((label) => label.id),
+      labels.map((label) => label.kind),
+      labels.map((label) => label.value),
+      versionId,
+    ],
   );
 }
 
@@ -2021,7 +2092,10 @@ export async function placeSeatingLabel(id: string, placement: LabelPlacement) {
   const rows = await sql().query<{ id: string }>(
     `UPDATE wedding_seating_labels SET table_id = $2::uuid, x = $3, y = $4
      WHERE id = $1::uuid AND ($2::uuid IS NULL OR EXISTS (
-       SELECT 1 FROM wedding_seating_tables WHERE id = $2::uuid AND kind <> 'bucket'
+       SELECT 1 FROM wedding_seating_tables seating_table
+       WHERE seating_table.id = $2::uuid
+         AND seating_table.kind <> 'bucket'
+         AND seating_table.version_id = wedding_seating_labels.version_id
      )) RETURNING id`,
     [id, placement.tableId, placement.x, placement.y],
   );
@@ -2039,4 +2113,124 @@ export async function renameSeatingLabel(id: string, value: string) {
 
 export async function deleteSeatingLabelById(id: string) {
   await sql().query(`DELETE FROM wedding_seating_labels WHERE id = $1::uuid`, [id]);
+}
+
+/**
+ * Copies a whole floor plan version (room, tables, buckets, bubbles, labels,
+ * areas, splits, assignments and exact seats) into a new version. Copied
+ * tables get ids derived from the old id and the new version, so every
+ * reference to them can be remapped in plain SQL. Returns false when the
+ * source version no longer exists. Retrying with the same newVersionId is a
+ * no-op.
+ */
+export async function duplicateSeatingVersion(sourceVersionId: string, newVersionId: string, name: string) {
+  const newTableId = (column: string) => `md5(${column}::text || $2)::uuid`;
+  const values = [sourceVersionId, newVersionId];
+  const results = await sql().transaction([
+    {
+      text: `INSERT INTO wedding_seating_versions (id, name, room_width, room_height, table_capacity)
+       SELECT $2::uuid, $3, room_width, room_height, table_capacity
+       FROM wedding_seating_versions
+       WHERE id = $1::uuid
+       ON CONFLICT (id) DO NOTHING
+       RETURNING id`,
+      values: [...values, name],
+    },
+    {
+      text: `INSERT INTO wedding_seating_tables
+         (version_id, id, kind, number, name, capacity, x, y, width, height, bubble, created_at)
+       SELECT $2::uuid, ${newTableId("id")}, kind, number, name, capacity, x, y, width, height, bubble, created_at
+       FROM wedding_seating_tables
+       WHERE version_id = $1::uuid
+       ON CONFLICT (id) DO NOTHING`,
+      values,
+    },
+    {
+      text: `INSERT INTO wedding_seating_labels (version_id, id, kind, value, table_id, x, y, created_at)
+       SELECT $2::uuid, md5(id::text || $2)::uuid, kind, value,
+         CASE WHEN table_id IS NULL THEN NULL ELSE ${newTableId("table_id")} END,
+         x, y, created_at
+       FROM wedding_seating_labels
+       WHERE version_id = $1::uuid
+       ON CONFLICT (id) DO NOTHING`,
+      values,
+    },
+    {
+      text: `INSERT INTO wedding_seating_areas (version_id, id, name, x, y, width, height, created_at)
+       SELECT $2::uuid, md5(id::text || $2)::uuid, name, x, y, width, height, created_at
+       FROM wedding_seating_areas
+       WHERE version_id = $1::uuid
+       ON CONFLICT (id) DO NOTHING`,
+      values,
+    },
+    {
+      text: `INSERT INTO wedding_seating_splits (version_id, guest_id, created_at)
+       SELECT $2::uuid, guest_id, created_at
+       FROM wedding_seating_splits
+       WHERE version_id = $1::uuid
+       ON CONFLICT (version_id, guest_id) DO NOTHING`,
+      values,
+    },
+    {
+      text: `INSERT INTO wedding_seating_assignments (version_id, guest_id, table_id, assigned_at)
+       SELECT $2::uuid, guest_id, ${newTableId("table_id")}, assigned_at
+       FROM wedding_seating_assignments
+       WHERE version_id = $1::uuid
+       ON CONFLICT (version_id, guest_id) DO NOTHING`,
+      values,
+    },
+    {
+      text: `INSERT INTO wedding_seating_person_assignments
+         (version_id, guest_id, person_position, table_id, assigned_at)
+       SELECT $2::uuid, guest_id, person_position, ${newTableId("table_id")}, assigned_at
+       FROM wedding_seating_person_assignments
+       WHERE version_id = $1::uuid
+       ON CONFLICT (version_id, guest_id, person_position) DO NOTHING`,
+      values,
+    },
+    {
+      text: `INSERT INTO wedding_seating_seats
+         (version_id, table_id, seat_number, guest_id, person_position, assigned_at)
+       SELECT $2::uuid, ${newTableId("table_id")}, seat_number, guest_id, person_position, assigned_at
+       FROM wedding_seating_seats
+       WHERE version_id = $1::uuid
+       ON CONFLICT DO NOTHING`,
+      values,
+    },
+    {
+      text: `SELECT EXISTS (SELECT 1 FROM wedding_seating_versions WHERE id = $1::uuid) AS exists`,
+      values: [newVersionId],
+    },
+  ]);
+
+  return Boolean((results.at(-1)?.[0] as { exists?: boolean } | undefined)?.exists);
+}
+
+export async function renameSeatingVersion(versionId: string, name: string) {
+  const rows = await sql().query<{ id: string }>(
+    `UPDATE wedding_seating_versions
+     SET name = $2,
+         updated_at = now()
+     WHERE id = $1::uuid
+     RETURNING id`,
+    [versionId, name],
+  );
+
+  return rows.length > 0;
+}
+
+/** Deletes a version and everything in it, unless it is the only one left. */
+export async function deleteSeatingVersionById(versionId: string) {
+  const rows = await sql().query<{ deleted: boolean }>(
+    `WITH deleted AS (
+       DELETE FROM wedding_seating_versions
+       WHERE id = $1::uuid
+         AND EXISTS (SELECT 1 FROM wedding_seating_versions other WHERE other.id <> $1::uuid)
+       RETURNING id
+     )
+     SELECT EXISTS (SELECT 1 FROM deleted) AS deleted`,
+    [versionId],
+  );
+
+  return rows[0]?.deleted ?? false;
 }

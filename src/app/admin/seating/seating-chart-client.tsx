@@ -34,13 +34,15 @@ import {
   RectangleHorizontal,
 } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   clampAreaRect,
   clampBucketPosition,
   clampTableCenter,
   compareSeatingTables,
   createSeatingId,
+  nextVersionName,
   currentSeats,
   compareUnitsAtTable,
   estimatedBucketHeight,
@@ -94,6 +96,9 @@ import {
   splitParty,
   updateSeatingArea,
   type SeatingActionResult,
+  deleteSeatingChartVersion,
+  duplicateSeatingChartVersion,
+  renameSeatingChartVersion,
 } from "./actions";
 import { AreaDialog, BucketDialog, PartyDialog, TableDialog } from "./seating-dialogs";
 import { bubbleDropPosition, FloorPlan, type FloorPlanHandle } from "./seating-floor-plan";
@@ -113,6 +118,7 @@ import {
 
 import { tablesWithLabels, type SeatingLabel, type SeatingLabelKind, type LabelPlacement } from "@/lib/seating-labels";
 import { LabelChip, LabelDialog, LabelList } from "./seating-labels";
+import { SeatingVersionTabs, VersionDialog } from "./seating-versions";
 
 type SaveOperation = {
   /** Consecutive waiting saves with the same key collapse into the latest one. */
@@ -128,6 +134,7 @@ type DialogState =
   | { type: "table"; tableId: string }
   | { type: "bucket"; bucketId: string; focusName: boolean }
   | { type: "area"; areaId: string; focusName: boolean }
+  | { type: "version" }
   | null;
 
 type MobileView = "list" | "plan";
@@ -217,6 +224,11 @@ export function SeatingChartClient({
   initialData: SeatingChartData;
   loadedAt: number;
 }) {
+  const versionId = initialData.versionId;
+  const router = useRouter();
+  const [versions, setVersions] = useState(initialData.versions);
+  const [versionBusy, setVersionBusy] = useState(false);
+  const [switchingVersion, startVersionSwitch] = useTransition();
   const [room, setRoom] = useState(initialData.room);
   const [tableCapacity, setTableCapacity] = useState(initialData.tableCapacity);
   const [tables, setTables] = useState(initialData.tables);
@@ -330,7 +342,7 @@ export function SeatingChartClient({
     const versionAtStart = editVersionRef.current;
 
     try {
-      const data = await loadSeatingChart();
+      const data = await loadSeatingChart(versionId);
 
       if (
         versionAtStart !== editVersionRef.current ||
@@ -340,6 +352,13 @@ export function SeatingChartClient({
         return;
       }
 
+      if (data.versionId !== versionId) {
+        // This version was deleted on another device; show the one the server picked.
+        startVersionSwitch(() => router.replace(`/admin/seating?v=${data.versionId}`));
+        return;
+      }
+
+      setVersions(data.versions);
       setRoom(data.room);
       setTableCapacity(data.tableCapacity);
       setTables(data.tables);
@@ -351,7 +370,7 @@ export function SeatingChartClient({
     } catch {
       // Offline or logged out; the next refresh or save will surface it.
     }
-  }, []);
+  }, [router, versionId]);
 
   useEffect(() => {
     if (Math.abs(Date.now() - loadedAt) > STALE_INITIAL_DATA_MS) {
@@ -374,6 +393,80 @@ export function SeatingChartClient({
       window.removeEventListener("focus", refreshWhenVisible);
     };
   }, [loadedAt, refreshFromServer]);
+
+  // ---------- Floor plan versions ----------
+
+  const showVersion = useCallback(
+    (nextVersionId: string) => {
+      setDialog(null);
+      // The page remounts this client for the new version (keyed by its id).
+      startVersionSwitch(() => router.push(`/admin/seating?v=${nextVersionId}`));
+    },
+    [router],
+  );
+
+  const duplicateVersion = useCallback(async () => {
+    if (queueRef.current.length > 0 || savingRef.current) {
+      return;
+    }
+
+    const newVersionId = createSeatingId();
+    setVersionBusy(true);
+    setSaveState({ status: "saving", message: "Copying…" });
+
+    let result: SeatingActionResult;
+    try {
+      result = await duplicateSeatingChartVersion(versionId, newVersionId, nextVersionName(versions));
+    } catch {
+      result = { ok: false, message: "Couldn't reach the server. Try again." };
+    }
+
+    setVersionBusy(false);
+
+    if (!result.ok) {
+      setSaveState({ status: "error", message: result.message });
+      return;
+    }
+
+    setSaveState({ status: "saved", message: "All changes saved" });
+    showVersion(newVersionId);
+  }, [showVersion, versionId, versions]);
+
+  const renameVersion = useCallback(
+    (name: string) => {
+      setVersions((current) => current.map((version) => (version.id === versionId ? { ...version, name } : version)));
+      enqueueSave({ key: "version-name", run: () => renameSeatingChartVersion(versionId, name) });
+    },
+    [enqueueSave, versionId],
+  );
+
+  const deleteVersion = useCallback(async () => {
+    const index = versions.findIndex((version) => version.id === versionId);
+    const neighbor = versions[index + 1] ?? versions[index - 1];
+
+    if (!neighbor || queueRef.current.length > 0 || savingRef.current) {
+      return;
+    }
+
+    setDialog(null);
+    setVersionBusy(true);
+
+    let result: SeatingActionResult;
+    try {
+      result = await deleteSeatingChartVersion(versionId);
+    } catch {
+      result = { ok: false, message: "Couldn't reach the server. Try again." };
+    }
+
+    setVersionBusy(false);
+
+    if (!result.ok) {
+      setSaveState({ status: "error", message: result.message });
+      return;
+    }
+
+    showVersion(neighbor.id);
+  }, [showVersion, versionId, versions]);
 
   // ---------- Derived data ----------
 
@@ -588,13 +681,13 @@ export function SeatingChartClient({
       );
       // Exact seats at any other table belong to the old table.
       setSeats((current) => current.filter((seat) => seat.partyId !== partyId || (tableId !== null && seat.tableId === tableId)));
-      enqueueSave({ key: `party:${partyId}`, run: () => seatParty(partyId, tableId) });
+      enqueueSave({ key: `party:${partyId}`, run: () => seatParty(versionId, partyId, tableId) });
 
       if (tableId) {
         flashTable(tableId);
       }
     },
-    [enqueueSave, flashTable],
+    [enqueueSave, flashTable, versionId],
   );
 
   /** Seats (or unseats) one person from a split party. */
@@ -623,13 +716,13 @@ export function SeatingChartClient({
       setSeats((current) =>
         current.filter((seat) => seat.partyId !== partyId || seat.position !== position || seat.tableId === tableId),
       );
-      enqueueSave({ key: `person:${partyId}:${position}`, run: () => seatPerson(partyId, position, tableId) });
+      enqueueSave({ key: `person:${partyId}:${position}`, run: () => seatPerson(versionId, partyId, position, tableId) });
 
       if (tableId) {
         flashTable(tableId);
       }
     },
-    [enqueueSave, flashTable],
+    [enqueueSave, flashTable, versionId],
   );
 
   const assignUnit = useCallback(
@@ -680,9 +773,9 @@ export function SeatingChartClient({
             : candidate,
         ),
       );
-      enqueueSave({ key: `split:${partyId}`, run: () => splitParty(partyId, peopleCount) });
+      enqueueSave({ key: `split:${partyId}`, run: () => splitParty(versionId, partyId, peopleCount) });
     },
-    [enqueueSave],
+    [enqueueSave, versionId],
   );
 
   const moveTable = useCallback(
@@ -696,18 +789,18 @@ export function SeatingChartClient({
   const resizeRoom = useCallback(
     (next: SeatingRoom) => {
       setRoom(next);
-      enqueueSave({ key: "room", run: () => resizeSeatingRoom(next.width, next.height) });
+      enqueueSave({ key: "room", run: () => resizeSeatingRoom(versionId, next.width, next.height) });
     },
-    [enqueueSave],
+    [enqueueSave, versionId],
   );
 
   const changeTableCapacity = useCallback(
     (capacity: number) => {
       setTableCapacity(capacity);
       setTables((current) => current.map((table) => (table.kind === "round" ? { ...table, capacity } : table)));
-      enqueueSave({ key: "table-capacity", run: () => setSeatingTableCapacity(capacity) });
+      enqueueSave({ key: "table-capacity", run: () => setSeatingTableCapacity(versionId, capacity) });
     },
-    [enqueueSave],
+    [enqueueSave, versionId],
   );
 
   /** Adds a round table (seating the current seats per table) or a resizable rectangular one. */
@@ -742,6 +835,7 @@ export function SeatingChartClient({
       key: `add:${table.id}`,
       run: () =>
         addSeatingTable({
+          versionId,
           id: table.id,
           number: "",
           name: "",
@@ -753,7 +847,7 @@ export function SeatingChartClient({
     setDialog({ type: "table", tableId: table.id });
     flashTable(table.id);
     window.requestAnimationFrame(() => planRef.current?.revealTable(table.id));
-  }, [enqueueSave, flashTable, resizeRoom]);
+  }, [enqueueSave, flashTable, resizeRoom, versionId]);
 
   /** Moves and/or resizes a rectangular table (x/y is its center). */
   const updateRectTable = useCallback(
@@ -777,8 +871,8 @@ export function SeatingChartClient({
       id: createSeatingId(), kind, value, tableId: null, x: null, y: null, createdAt: Date.now() + index,
     }));
     setLabels((current) => [...current, ...added]);
-    enqueueSave({ key: `add-labels:${added[0].id}`, run: () => addTableLabels(added) });
-  }, [enqueueSave]);
+    enqueueSave({ key: `add-labels:${added[0].id}`, run: () => addTableLabels(versionId, added) });
+  }, [enqueueSave, versionId]);
 
   const placeLabel = useCallback((id: string, placement: LabelPlacement) => {
     setLabels((current) => current.map((label) => label.id === id ? { ...label, ...placement } : label));
@@ -828,12 +922,12 @@ export function SeatingChartClient({
     setBuckets((current) => [...current, bucket]);
     enqueueSave({
       key: `add:${bucket.id}`,
-      run: () => addSeatingBucket({ id: bucket.id, name: "", x: bucket.x, y: bucket.y }),
+      run: () => addSeatingBucket({ versionId, id: bucket.id, name: "", x: bucket.x, y: bucket.y }),
     });
     setDialog({ type: "bucket", bucketId: bucket.id, focusName: true });
     flashTable(bucket.id);
     window.requestAnimationFrame(() => planRef.current?.revealTable(bucket.id));
-  }, [enqueueSave, flashTable]);
+  }, [enqueueSave, flashTable, versionId]);
 
   const moveBucket = useCallback(
     (bucketId: string, x: number, y: number) => {
@@ -881,11 +975,11 @@ export function SeatingChartClient({
       setBuckets((current) => [...current, bubble]);
       enqueueSave({
         key: `add:${bubble.id}`,
-        run: () => addSeatingBucket({ id: bubble.id, name: "", x: bubble.x, y: bubble.y, bubble: true }),
+        run: () => addSeatingBucket({ versionId, id: bubble.id, name: "", x: bubble.x, y: bubble.y, bubble: true }),
       });
       assignUnit(unitId, bubble.id);
     },
-    [assignUnit, enqueueSave, moveBucket],
+    [assignUnit, enqueueSave, moveBucket, versionId],
   );
 
   const renameBucket = useCallback(
@@ -943,12 +1037,20 @@ export function SeatingChartClient({
     enqueueSave({
       key: `add:${area.id}`,
       run: () =>
-        addSeatingArea({ id: area.id, name: "", x: area.x, y: area.y, width: area.width, height: area.height }),
+        addSeatingArea({
+          versionId,
+          id: area.id,
+          name: "",
+          x: area.x,
+          y: area.y,
+          width: area.width,
+          height: area.height,
+        }),
     });
     setDialog({ type: "area", areaId: area.id, focusName: true });
     flashTable(area.id);
     window.requestAnimationFrame(() => planRef.current?.revealTable(area.id));
-  }, [enqueueSave, flashTable]);
+  }, [enqueueSave, flashTable, versionId]);
 
   /** Moves and/or resizes a floor area. */
   const updateArea = useCallback(
@@ -1364,6 +1466,16 @@ export function SeatingChartClient({
             <SeatingStats className="min-w-0 flex-1" compact totals={totals} />
           </div>
 
+          <SeatingVersionTabs
+            activeId={versionId}
+            busy={versionBusy || switchingVersion}
+            locked={saveState.status !== "saved"}
+            onDuplicate={() => void duplicateVersion()}
+            onEdit={() => setDialog({ type: "version" })}
+            onSelect={showVersion}
+            versions={versions}
+          />
+
           {saveState.status === "error" ? (
             <div className="flex flex-wrap items-center gap-2 border-t border-[#fca5a5] bg-[#fef2f2] px-3 py-2 text-sm text-[#991b1b]" role="alert">
               <TriangleAlert size={16} aria-hidden="true" className="shrink-0" />
@@ -1517,6 +1629,17 @@ export function SeatingChartClient({
           onRemoveUnit={(unitId) => assignUnit(unitId, null)}
           onRename={(name) => renameBucket(dialogBucket.bucket.id, name)}
           summary={dialogBucket}
+        />
+      ) : null}
+
+      {dialog?.type === "version" ? (
+        <VersionDialog
+          isFirst={versions[0]?.id === versionId}
+          onClose={() => setDialog(null)}
+          onDelete={() => void deleteVersion()}
+          onRename={renameVersion}
+          version={versions.find((version) => version.id === versionId) ?? { id: versionId, name: "" }}
+          versionCount={versions.length}
         />
       ) : null}
 

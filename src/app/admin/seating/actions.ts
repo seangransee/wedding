@@ -13,7 +13,10 @@ import {
   deleteEmptySeatingBubbles,
   deleteSeatingAreaById,
   deleteSeatingTableById,
+  deleteSeatingVersionById,
+  duplicateSeatingVersion,
   getSeatingChart,
+  renameSeatingVersion,
   replaceSeatingTableSeats,
   setSeatingAssignment,
   setSeatingPersonAssignment,
@@ -38,6 +41,7 @@ import {
   normalizeAreaName,
   normalizeTableName,
   normalizeTableNumber,
+  normalizeVersionName,
   ROOM_MAX_SIZE,
   ROOM_MIN_HEIGHT,
   ROOM_MIN_WIDTH,
@@ -88,20 +92,71 @@ function fail(message: string): SeatingActionResult {
   return { ok: false, message };
 }
 
-export async function loadSeatingChart(): Promise<SeatingChartData> {
+export async function loadSeatingChart(versionId: string): Promise<SeatingChartData> {
   await requireAdmin();
-  return getSeatingChart();
+  return getSeatingChart(isUuid(versionId) ? versionId : null);
+}
+
+const MISSING_VERSION = `That floor plan version was deleted. ${RELOAD_HINT}`;
+
+/** Copies a version into a new one named `name`; the client picks the new id. */
+export async function duplicateSeatingChartVersion(
+  sourceVersionId: string,
+  newVersionId: string,
+  name: string,
+): Promise<SeatingActionResult> {
+  await requireAdmin();
+
+  const nameText = typeof name === "string" ? normalizeVersionName(name) : "";
+
+  if (!isUuid(sourceVersionId) || !isUuid(newVersionId) || !nameText) {
+    return fail("That new version was invalid.");
+  }
+
+  const saved = await duplicateSeatingVersion(sourceVersionId, newVersionId, nameText);
+
+  return saved ? ok("Version created.") : fail(MISSING_VERSION);
+}
+
+export async function renameSeatingChartVersion(versionId: string, name: string): Promise<SeatingActionResult> {
+  await requireAdmin();
+
+  const nameText = typeof name === "string" ? normalizeVersionName(name) : "";
+
+  if (!isUuid(versionId) || !nameText) {
+    return fail("That version name was invalid.");
+  }
+
+  const saved = await renameSeatingVersion(versionId, nameText);
+
+  return saved ? ok("Version renamed.") : fail(MISSING_VERSION);
+}
+
+export async function deleteSeatingChartVersion(versionId: string): Promise<SeatingActionResult> {
+  await requireAdmin();
+
+  if (!isUuid(versionId)) {
+    return fail("That version was invalid.");
+  }
+
+  const deleted = await deleteSeatingVersionById(versionId);
+
+  return deleted ? ok("Version deleted.") : fail("The last remaining version can't be deleted.");
 }
 
 /** Seats a whole party (joining it back together if it was split), or unseats it. */
-export async function seatParty(guestId: number, tableId: string | null): Promise<SeatingActionResult> {
+export async function seatParty(
+  versionId: string,
+  guestId: number,
+  tableId: string | null,
+): Promise<SeatingActionResult> {
   await requireAdmin();
 
-  if (!isGuestId(guestId) || (tableId !== null && !isUuid(tableId))) {
+  if (!isUuid(versionId) || !isGuestId(guestId) || (tableId !== null && !isUuid(tableId))) {
     return fail("That seat change was invalid.");
   }
 
-  const saved = await setSeatingAssignment(guestId, tableId);
+  const saved = await setSeatingAssignment(versionId, guestId, tableId);
   await deleteEmptySeatingBubbles();
 
   return saved ? ok("Seat saved.") : fail(`That guest or table no longer exists. ${RELOAD_HINT}`);
@@ -112,31 +167,41 @@ function isPosition(value: unknown): value is number {
 }
 
 /** Splits a party so people 1..peopleCount can sit at different tables. */
-export async function splitParty(guestId: number, peopleCount: number): Promise<SeatingActionResult> {
+export async function splitParty(
+  versionId: string,
+  guestId: number,
+  peopleCount: number,
+): Promise<SeatingActionResult> {
   await requireAdmin();
 
-  if (!isGuestId(guestId) || !isPosition(peopleCount)) {
+  if (!isUuid(versionId) || !isGuestId(guestId) || !isPosition(peopleCount)) {
     return fail("That split was invalid.");
   }
 
-  const saved = await splitSeatingParty(guestId, peopleCount);
+  const saved = await splitSeatingParty(versionId, guestId, peopleCount);
 
   return saved ? ok("Party split.") : fail(`That guest no longer exists. ${RELOAD_HINT}`);
 }
 
 /** Seats (or unseats) one person from a split party. */
 export async function seatPerson(
+  versionId: string,
   guestId: number,
   position: number,
   tableId: string | null,
 ): Promise<SeatingActionResult> {
   await requireAdmin();
 
-  if (!isGuestId(guestId) || !isPosition(position) || (tableId !== null && !isUuid(tableId))) {
+  if (
+    !isUuid(versionId) ||
+    !isGuestId(guestId) ||
+    !isPosition(position) ||
+    (tableId !== null && !isUuid(tableId))
+  ) {
     return fail("That seat change was invalid.");
   }
 
-  const saved = await setSeatingPersonAssignment(guestId, position, tableId);
+  const saved = await setSeatingPersonAssignment(versionId, guestId, position, tableId);
   await deleteEmptySeatingBubbles();
 
   return saved
@@ -150,6 +215,7 @@ function labelText(value: unknown) {
 
 /** Adds a round table, or with `rect`, a rectangular table with its own seats and size. */
 export async function addSeatingTable(input: {
+  versionId: string;
   id: string;
   number: string;
   name: string;
@@ -163,7 +229,14 @@ export async function addSeatingTable(input: {
   const name = labelText(input?.name);
   const rect = input?.rect;
 
-  if (!isUuid(input?.id) || number === null || name === null || !isCoordinate(input.x) || !isCoordinate(input.y)) {
+  if (
+    !isUuid(input?.versionId) ||
+    !isUuid(input.id) ||
+    number === null ||
+    name === null ||
+    !isCoordinate(input.x) ||
+    !isCoordinate(input.y)
+  ) {
     return fail("That new table was invalid.");
   }
 
@@ -179,6 +252,7 @@ export async function addSeatingTable(input: {
   }
 
   await createSeatingTable({
+    versionId: input.versionId,
     id: input.id,
     number: normalizeTableNumber(number),
     name: normalizeTableName(name),
@@ -228,6 +302,7 @@ export async function setSeatingRectTableCapacity(tableId: string, capacity: num
 
 /** Adds a named bucket, or (bubble: true) a little unnamed bubble dropped on the floor. */
 export async function addSeatingBucket(input: {
+  versionId: string;
   id: string;
   name: string;
   x: number;
@@ -238,12 +313,18 @@ export async function addSeatingBucket(input: {
 
   const name = labelText(input?.name);
 
-  if (!isUuid(input?.id) || name === null || !isBucketCoordinate(input.x) || !isBucketCoordinate(input.y)) {
+  if (
+    !isUuid(input?.versionId) ||
+    !isUuid(input.id) ||
+    name === null ||
+    !isBucketCoordinate(input.x) ||
+    !isBucketCoordinate(input.y)
+  ) {
     return fail("That new bucket was invalid.");
   }
 
   const bubble = input.bubble === true;
-  await createSeatingBucket({ id: input.id, name: normalizeTableName(name), x: input.x, y: input.y, bubble });
+  await createSeatingBucket({ versionId: input.versionId, id: input.id, name: normalizeTableName(name), x: input.x, y: input.y, bubble });
   return ok(bubble ? "Bubble added." : "Bucket added.");
 }
 
@@ -358,26 +439,30 @@ export async function deleteSeatingTable(tableId: string): Promise<SeatingAction
   return ok("Deleted.");
 }
 
-export async function resizeSeatingRoom(width: number, height: number): Promise<SeatingActionResult> {
+export async function resizeSeatingRoom(
+  versionId: string,
+  width: number,
+  height: number,
+): Promise<SeatingActionResult> {
   await requireAdmin();
 
-  if (!isRoomSize(width, ROOM_MIN_WIDTH) || !isRoomSize(height, ROOM_MIN_HEIGHT)) {
+  if (!isUuid(versionId) || !isRoomSize(width, ROOM_MIN_WIDTH) || !isRoomSize(height, ROOM_MIN_HEIGHT)) {
     return fail("That room size was invalid.");
   }
 
-  await updateSeatingRoomSize(width, height);
-  return ok("Room resized.");
+  const saved = await updateSeatingRoomSize(versionId, width, height);
+  return saved ? ok("Room resized.") : fail(MISSING_VERSION);
 }
 
-export async function setSeatingTableCapacity(capacity: number): Promise<SeatingActionResult> {
+export async function setSeatingTableCapacity(versionId: string, capacity: number): Promise<SeatingActionResult> {
   await requireAdmin();
 
-  if (!isTableCapacity(capacity)) {
+  if (!isUuid(versionId) || !isTableCapacity(capacity)) {
     return fail("That number of seats per round table was invalid.");
   }
 
-  await updateSeatingTableCapacity(capacity);
-  return ok("Seats per round table updated.");
+  const saved = await updateSeatingTableCapacity(versionId, capacity);
+  return saved ? ok("Seats per round table updated.") : fail(MISSING_VERSION);
 }
 
 function isAreaRect(value: unknown): value is { x: number; y: number; width: number; height: number } {
@@ -395,6 +480,7 @@ function isAreaRect(value: unknown): value is { x: number; y: number; width: num
 
 /** Adds a named floor area, like the stage or dance floor. */
 export async function addSeatingArea(input: {
+  versionId: string;
   id: string;
   name: string;
   x: number;
@@ -406,11 +492,12 @@ export async function addSeatingArea(input: {
 
   const name = labelText(input?.name);
 
-  if (!isUuid(input?.id) || name === null || !isAreaRect(input)) {
+  if (!isUuid(input?.versionId) || !isUuid(input.id) || name === null || !isAreaRect(input)) {
     return fail("That new area was invalid.");
   }
 
   await createSeatingArea({
+    versionId: input.versionId,
     id: input.id,
     name: normalizeAreaName(name),
     x: input.x,
@@ -463,14 +550,17 @@ export async function deleteSeatingArea(areaId: string): Promise<SeatingActionRe
   return ok("Area deleted.");
 }
 
-export async function addTableLabels(labels: Pick<SeatingLabel, "id" | "kind" | "value">[]): Promise<SeatingActionResult> {
+export async function addTableLabels(
+  versionId: string,
+  labels: Pick<SeatingLabel, "id" | "kind" | "value">[],
+): Promise<SeatingActionResult> {
   await requireAdmin();
-  if (!Array.isArray(labels) || labels.length < 1 || labels.length > 100 || labels.some((label) =>
+  if (!isUuid(versionId) || !Array.isArray(labels) || labels.length < 1 || labels.length > 100 || labels.some((label) =>
     !isUuid(label?.id) || (label.kind !== "name" && label.kind !== "number") ||
     typeof label.value !== "string" || !label.value.trim() ||
     label.value.length > (label.kind === "number" ? 12 : 40)
   )) return fail("Those table labels were invalid.");
-  await createSeatingLabels(labels.map((label) => ({ ...label, value: label.value.trim() })));
+  await createSeatingLabels(versionId, labels.map((label) => ({ ...label, value: label.value.trim() })));
   return ok("Labels added.");
 }
 

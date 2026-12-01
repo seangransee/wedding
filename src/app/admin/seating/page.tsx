@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE_NAME, ADMIN_PASSWORD } from "@/lib/cookies";
 import { getSeatingChart, isMissingSeatingTablesError } from "@/lib/db";
-import type { SeatingChartData } from "@/lib/seating";
+import { isUuid, type SeatingChartData } from "@/lib/seating";
 import { AdminLoginForm } from "../admin-client";
 import { SeatingChartClient } from "./seating-chart-client";
 
@@ -41,7 +41,11 @@ function AdminNotice({ children, title }: { children: React.ReactNode; title: st
   );
 }
 
-export default async function AdminSeatingPage() {
+export default async function AdminSeatingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ v?: string | string[] }>;
+}) {
   const isAdmin = await getIsAdminLoggedIn();
 
   if (!isAdmin) {
@@ -60,7 +64,9 @@ export default async function AdminSeatingPage() {
   let data: SeatingChartData;
 
   try {
-    data = await getSeatingChart();
+    const { v } = await searchParams;
+    const requestedVersionId = typeof v === "string" && isUuid(v) ? v : null;
+    data = await getSeatingChart(requestedVersionId);
   } catch (error) {
     if (!isMissingSeatingTablesError(error)) {
       throw error;
@@ -82,5 +88,6 @@ export default async function AdminSeatingPage() {
     );
   }
 
-  return <SeatingChartClient initialData={data} loadedAt={Date.now()} />;
+  // Keyed by version so switching tabs starts a fresh client with that version's state.
+  return <SeatingChartClient key={data.versionId} initialData={data} loadedAt={Date.now()} />;
 }

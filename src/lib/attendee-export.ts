@@ -58,10 +58,14 @@ export const CONFIRMED_ATTENDEES_SQL = `
   JOIN wedding_rsvps r ON r.guest_id = g.id AND r.status = 'yes'
   CROSS JOIN LATERAL generate_series(1, r.attending_count) AS slot(position)
   LEFT JOIN wedding_rsvp_attendees a ON a.rsvp_id = r.id AND a.position = slot.position
-  LEFT JOIN wedding_seating_splits split ON split.guest_id = g.id
-  LEFT JOIN wedding_seating_assignments party ON party.guest_id = g.id
+  -- Tables come from the oldest floor plan version (the seating chart's first tab).
+  LEFT JOIN LATERAL (
+    SELECT id FROM wedding_seating_versions ORDER BY created_at, id LIMIT 1
+  ) version ON true
+  LEFT JOIN wedding_seating_splits split ON split.guest_id = g.id AND split.version_id = version.id
+  LEFT JOIN wedding_seating_assignments party ON party.guest_id = g.id AND party.version_id = version.id
   LEFT JOIN wedding_seating_person_assignments person
-    ON person.guest_id = g.id AND person.person_position = slot.position
+    ON person.guest_id = g.id AND person.person_position = slot.position AND person.version_id = version.id
   LEFT JOIN wedding_seating_tables t ON t.id = (
     CASE WHEN split.guest_id IS NOT NULL THEN person.table_id ELSE party.table_id END
   ) AND t.kind <> 'bucket'

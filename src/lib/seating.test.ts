@@ -24,6 +24,8 @@ import {
   tableFullTitle,
   type SeatingParty,
   type SeatingTable,
+  nextVersionName,
+  normalizeVersionName,
 } from "./seating.ts";
 
 function table(overrides: Partial<SeatingTable> & Pick<SeatingTable, "id">): SeatingTable {
@@ -462,4 +464,13 @@ test("seats long tables along their long sides and square tables on all four", (
   for (const side of ["top", "right", "bottom", "left"] as const) {
     assert.ok(square.filter((spot) => spot.side === side).length >= 2, `${side} gets seats`);
   }
+});
+
+test("nextVersionName counts past existing versions and numbered names", () => {
+  const version = (name: string) => ({ id: name, name });
+  assert.equal(nextVersionName([version("Version 1")]), "Version 2");
+  assert.equal(nextVersionName([version("Version 1"), version("Plan B")]), "Version 3");
+  assert.equal(nextVersionName([version("Version 7"), version("Plan B")]), "Version 8");
+  assert.equal(normalizeVersionName("  Plan   B  "), "Plan B");
+  assert.equal(normalizeVersionName("x".repeat(60)).length, 40);
 });

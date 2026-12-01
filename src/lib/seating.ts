@@ -188,7 +188,32 @@ export type SeatingSeat = {
   position: number;
 };
 
+/** One saved floor plan version (a tab on the seating chart). */
+export type SeatingVersion = {
+  id: string;
+  name: string;
+};
+
+export const SEATING_VERSION_NAME_MAX = 40;
+
+export function normalizeVersionName(value: string) {
+  return value.replace(/\s+/g, " ").trim().slice(0, SEATING_VERSION_NAME_MAX);
+}
+
+/** "Version N" one past the highest such number in use. */
+export function nextVersionName(versions: readonly SeatingVersion[]) {
+  const highest = versions.reduce((max, version) => {
+    const match = /^version (\d+)$/i.exec(version.name.trim());
+    return match ? Math.max(max, Number(match[1])) : max;
+  }, versions.length);
+  return `Version ${highest + 1}`;
+}
+
 export type SeatingChartData = {
+  /** The version shown; every other field belongs to it. */
+  versionId: string;
+  /** Every saved version, oldest (first tab) first. */
+  versions: SeatingVersion[];
   labels: SeatingLabel[];
   room: SeatingRoom;
   /** Seats at every round table (new ones too); the sweetheart table always seats 2. */
@@ -961,7 +986,7 @@ function csvCell(value: number | string | null | undefined) {
  * an exact seat first, by seat), then everyone not seated yet. Declined
  * invitations are left out. Split parties list each person at their own table.
  */
-export function makeSeatingCsv(data: Omit<SeatingChartData, "areas" | "tableCapacity" | "labels">) {
+export function makeSeatingCsv(data: Omit<SeatingChartData, "areas" | "tableCapacity" | "labels" | "versionId" | "versions">) {
   const rows: Array<Array<number | string>> = [[
     "Table number",
     "Table name",
