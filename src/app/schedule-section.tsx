@@ -91,7 +91,12 @@ function ScheduleEventCard({ event }: { event: ScheduleEventWithCalendar }) {
 // Events that name everyone on the invitation.
 const PARTY_EVENT_TITLES = new Set(["Welcome Party", "Ceremony & Reception"]);
 // Events that name the wedding party member alone: the rehearsal plus the groomsmen's Saturday events.
-const MEMBER_ONLY_EVENT_TITLES = new Set(["Wedding Rehearsal", "Surprise Activity", "Getting dressed and photos"]);
+const MEMBER_ONLY_EVENT_TITLES = new Set([
+  "Wedding Rehearsal",
+  "Breakfast",
+  "Surprise Activity",
+  "Getting dressed and photos",
+]);
 
 // Shown under the ceremony's dress code line for invitations with the admin's Giard flag.
 const GIARD_EVENT_TITLE = "Ceremony & Reception";
@@ -152,7 +157,11 @@ export function ScheduleSection({
     [
       // Groomsmen-only Saturday events, with no calendar links.
       ...(isGroomsman
-        ? [{ fileName: "schedule-surprise-activity.md" }, { fileName: "schedule-getting-dressed.md" }]
+        ? [
+            { fileName: "schedule-breakfast.md" },
+            { fileName: "schedule-surprise-activity.md" },
+            { fileName: "schedule-getting-dressed.md" },
+          ]
         : []),
       { fileName: "schedule.md", calendarHref: getWeddingCalendarUrl({ websiteUrl }) },
     ],
