@@ -68,7 +68,7 @@ Junior Bridesmaid
 
 ![Raelynn Fleener](/wedding-party/raelynn-fleener.webp)
 
-Description coming soon.
+Raelynn is Lexi’s cousin’s daughter, a volleyball player, and one of the most dedicated people Lexi knows. She gets up every morning, earlier than Lexi ever has, to care for the animals she raises for 4-H, and Lexi is in awe of her commitment.
 
 ### Dylan Fleener
 
@@ -76,7 +76,7 @@ Flower Girl
 
 ![Dylan Fleener](/wedding-party/dylan-fleener.webp)
 
-Description coming soon.
+Dylan is Lexi’s cousin’s daughter and a total bundle of joy. She loves makeup and has been doing her own pretty much since she could walk, so don’t be surprised if she’s the most glammed-up guest in the room.
 
 ### Cole Fleener
 
@@ -84,4 +84,4 @@ Ring Bearer Minder
 
 ![Cole Fleener](/wedding-party/cole-fleener.webp)
 
-Description coming soon.
+Cole is Lexi’s cousin’s son and the sweetest, most caring boy you’ll ever meet. He’s always checking in on everyone around him to make sure they’re okay. He’s also a fantastic wrestler, though unfortunately (or maybe fortunately) Lexi has never seen him in action.
