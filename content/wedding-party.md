@@ -52,7 +52,7 @@ Groomsman
 
 ![Alec Bronder](/wedding-party/alec-bronder-groomsmen.webp "groomsmen")
 
-Alec and Sean became friends during Alec’s freshman year at Northwestern and kept hanging out constantly throughout college and into their 20s living in Chicago. Aside from the day-to-day seananigans they’ve gotten up to over the years, what really stands out are all the trips they’ve been on together. Some of Sean’s fondest memories from his 20s are from all their trips to Madison for Halloween and New Orleans for Jazz Fest. During Sean’s 3 years abroad when he was doing through Bronder withdrawal, he expanded to hanging out with other Bronders.
+Alec and Sean became friends during Alec’s freshman year at Northwestern and kept hanging out constantly throughout college and into their 20s living in Chicago. Aside from the day-to-day seananigans they’ve gotten up to over the years, what really stands out are all the trips they’ve been on together. Some of Sean’s fondest memories from his 20s are from all their trips to Madison for Halloween and New Orleans for Jazz Fest. During Sean’s 3 years abroad when he was going through Bronder withdrawal, he expanded to hanging out with other Bronders.
 
 ### Alanna Condren
 
