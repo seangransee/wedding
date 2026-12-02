@@ -26,6 +26,7 @@ import {
   type SeatingTable,
   nextVersionName,
   normalizeVersionName,
+  isUuid,
 } from "./seating.ts";
 
 function table(overrides: Partial<SeatingTable> & Pick<SeatingTable, "id">): SeatingTable {
@@ -473,4 +474,15 @@ test("nextVersionName counts past existing versions and numbered names", () => {
   assert.equal(nextVersionName([version("Version 7"), version("Plan B")]), "Version 8");
   assert.equal(normalizeVersionName("  Plan   B  "), "Plan B");
   assert.equal(normalizeVersionName("x".repeat(60)).length, 40);
+});
+
+test("accepts the md5-derived ids that copied floor plan versions use", () => {
+  assert.equal(isUuid("00000000-0000-4000-8000-000000000001"), true);
+  assert.equal(isUuid(crypto.randomUUID()), true);
+  // md5(...)::uuid from duplicateSeatingVersion: arbitrary version/variant digits.
+  assert.equal(isUuid("d41d8cd9-8f00-b204-e980-0998ecf8427e"), true);
+  assert.equal(isUuid("D41D8CD9-8F00-B204-E980-0998ECF8427E"), true);
+  assert.equal(isUuid("d41d8cd98f00b204e9800998ecf8427e"), false);
+  assert.equal(isUuid("not-a-uuid"), false);
+  assert.equal(isUuid(42), false);
 });

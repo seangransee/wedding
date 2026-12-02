@@ -336,7 +336,11 @@ export function minimumRoomSize(
   return { width: Math.min(width, ROOM_MAX_SIZE), height: Math.min(height, ROOM_MAX_SIZE) };
 }
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// Any 8-4-4-4-12 hex id Postgres accepts as a uuid, not just RFC version
+// 1-8 ids: rows copied into a new floor plan version get ids from
+// `md5(...)::uuid` (`duplicateSeatingVersion`), whose version and variant
+// digits are arbitrary.
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function isUuid(value: unknown): value is string {
   return typeof value === "string" && UUID_PATTERN.test(value);
