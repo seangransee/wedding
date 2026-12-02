@@ -40,6 +40,7 @@ export type Guest = {
   inviteSent: boolean;
   fuckYes: boolean;
   friDin: boolean;
+  friDinComing: boolean;
   reh: boolean;
   giard: boolean;
   groomsmenPhotos: boolean;
@@ -117,6 +118,7 @@ type GuestRow = {
   invite_sent: boolean;
   fuck_yes: boolean;
   fri_din: boolean;
+  fri_din_coming: boolean;
   reh: boolean;
   giard: boolean;
   groomsmen_photos: boolean;
@@ -291,6 +293,7 @@ function toGuest(row: GuestRow): Guest {
     inviteSent: row.invite_sent,
     fuckYes: row.fuck_yes,
     friDin: row.fri_din,
+    friDinComing: row.fri_din_coming,
     reh: row.reh,
     giard: row.giard,
     groomsmenPhotos: row.groomsmen_photos,
@@ -505,7 +508,7 @@ export async function guestSlugExists(slug: string) {
 
 export async function getGuestBySlug(slug: string) {
   const rows = (await sql().query(
-    `SELECT id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, reh, giard, groomsmen_photos, showerbag, sort_order, created_at, updated_at
+    `SELECT id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, fri_din_coming, reh, giard, groomsmen_photos, showerbag, sort_order, created_at, updated_at
      FROM wedding_guests
      WHERE slug = $1`,
     [slug],
@@ -533,7 +536,7 @@ export async function createGuest(input: {
        $6,
        COALESCE((SELECT max(sort_order) + 1 FROM wedding_guests), 1)
      )
-     RETURNING id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, reh, giard, groomsmen_photos, showerbag, sort_order, created_at, updated_at`,
+     RETURNING id, name, notes, phone_number, email_address, slug, guest_count, invite_sent, fuck_yes, fri_din, fri_din_coming, reh, giard, groomsmen_photos, showerbag, sort_order, created_at, updated_at`,
     [input.name, input.notes, input.phoneNumber, input.emailAddress, input.slug, input.guestCount],
   )) as GuestRow[];
 
@@ -628,10 +631,26 @@ export async function updateGuestFriDin(id: number, friDin: boolean) {
      SET fri_din = $2,
          -- Rehearsal guests are always Friday dinner guests.
          reh = reh AND $2,
+         -- Only Friday dinner guests can be coming to it.
+         fri_din_coming = fri_din_coming AND $2,
          updated_at = now()
      WHERE id = $1
      RETURNING slug`,
     [id, friDin],
+  )) as Array<{ slug: string }>;
+
+  return rows[0] ?? null;
+}
+
+export async function updateGuestFriDinComing(id: number, friDinComing: boolean) {
+  const rows = (await sql().query(
+    `UPDATE wedding_guests
+     SET fri_din_coming = $2,
+         updated_at = now()
+     WHERE id = $1
+       AND (fri_din OR NOT $2)
+     RETURNING slug`,
+    [id, friDinComing],
   )) as Array<{ slug: string }>;
 
   return rows[0] ?? null;
@@ -838,6 +857,7 @@ export async function listGuestsWithRsvps(): Promise<GuestWithRsvp[]> {
        g.invite_sent,
        g.fuck_yes,
        g.fri_din,
+       g.fri_din_coming,
        g.reh,
        g.giard,
        g.groomsmen_photos,

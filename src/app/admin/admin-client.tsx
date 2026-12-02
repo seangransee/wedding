@@ -31,6 +31,7 @@ import {
   loginAdmin,
   reorderGuestRows,
   setFriDin,
+  setFriDinComing,
   setFuckYes,
   setInviteSent,
   setReh,
@@ -101,7 +102,7 @@ export function IncompleteSection({
   );
 }
 
-export type AdminSortKey = "default" | "name" | "max" | "invite" | "rsvp" | "attending" | "friDin" | "reh" | "fuckYes" | "giard" | "groomsmenPhotos" | "showerbag";
+export type AdminSortKey = "default" | "name" | "max" | "invite" | "rsvp" | "attending" | "friDin" | "friDinComing" | "reh" | "fuckYes" | "giard" | "groomsmenPhotos" | "showerbag";
 export type AdminSortDirection = "asc" | "desc";
 
 type EditableColumnKey = "name" | "slug" | "notes" | "showerbag" | "phoneNumber" | "emailAddress" | "guestCount";
@@ -115,6 +116,7 @@ const SORT_KEY_TO_COLUMN_KEY: Record<Exclude<AdminSortKey, "default">, string> =
   rsvp: "rsvpStatus",
   attending: "attendingCount",
   friDin: "friDin",
+  friDinComing: "friDinComing",
   reh: "reh",
   fuckYes: "fuckYes",
   giard: "giard",
@@ -129,6 +131,7 @@ const COLUMN_KEY_TO_SORT_KEY: Record<string, Exclude<AdminSortKey, "default">> =
   rsvpStatus: "rsvp",
   attendingCount: "attending",
   friDin: "friDin",
+  friDinComing: "friDinComing",
   reh: "reh",
   fuckYes: "fuckYes",
   giard: "giard",
@@ -151,6 +154,7 @@ const BASE_COLUMN_WIDTHS = {
   attendeeDetails: 240,
   actions: 100,
   friDin: 78,
+  friDinComing: 124,
   reh: 104,
   showerbag: 130,
   fuckYes: 82,
@@ -285,6 +289,7 @@ function makeAdminCsv(guests: GuestWithRsvp[], auditEvents: RsvpAuditEvent[]) {
     "invite_sent",
     "fuck_yes",
     "fri_din",
+    "fri_din_coming",
     "reh",
     "sort_order",
     "current_rsvp_status",
@@ -321,6 +326,7 @@ function makeAdminCsv(guests: GuestWithRsvp[], auditEvents: RsvpAuditEvent[]) {
     guest.inviteSent,
     guest.fuckYes,
     guest.friDin,
+    guest.friDinComing,
     guest.reh,
     guest.sortOrder,
     guest.rsvpStatus,
@@ -825,11 +831,15 @@ function GuestFlagToggle({
   field,
   label,
   action,
+  disabled = false,
+  disabledTitle,
 }: {
   guestId: number;
   value: boolean;
-  field: "friDin" | "reh" | "giard" | "groomsmenPhotos";
+  field: "friDin" | "friDinComing" | "reh" | "giard" | "groomsmenPhotos";
   label: string;
+  disabled?: boolean;
+  disabledTitle?: string;
   action: (state: AdminActionState, formData: FormData) => Promise<AdminActionState>;
 }) {
   const [checked, setChecked] = useState(value);
@@ -866,12 +876,13 @@ function GuestFlagToggle({
     <div className="flex items-center justify-center">
       <button
         type="button"
-        disabled={isSaving}
+        disabled={isSaving || disabled}
         onClick={toggle}
         aria-label={checked ? `Turn off ${label.toLowerCase()}` : `Turn on ${label.toLowerCase()}`}
-        title={message || `${label} ${checked ? "on" : "off"}`}
+        title={disabled && disabledTitle ? disabledTitle : message || `${label} ${checked ? "on" : "off"}`}
         className={clsx(
-          "grid size-6 place-items-center border transition disabled:cursor-wait disabled:opacity-65",
+          "grid size-6 place-items-center border transition disabled:opacity-65",
+          disabled ? "cursor-not-allowed opacity-40" : "disabled:cursor-wait",
           checked
             ? "border-[#be185d] bg-[#f9a8d4] text-[#7a1239] hover:bg-[#f472b6]"
             : "border-[#df7fa3] bg-white text-transparent hover:border-[#be185d] hover:bg-[#fff1f7]",
@@ -1132,6 +1143,20 @@ function FuckYesCell({ row }: RenderCellProps<GuestWithRsvp>) {
 
 function FriDinCell({ row }: RenderCellProps<GuestWithRsvp>) {
   return <GuestFlagToggle guestId={row.id} value={row.friDin} field="friDin" label="Friday dinner" action={setFriDin} />;
+}
+
+function FriDinComingCell({ row }: RenderCellProps<GuestWithRsvp>) {
+  return (
+    <GuestFlagToggle
+      guestId={row.id}
+      value={row.friDinComing}
+      field="friDinComing"
+      label="Friday dinner coming"
+      action={setFriDinComing}
+      disabled={!row.friDin && !row.friDinComing}
+      disabledTitle="Invite to Friday dinner first"
+    />
+  );
 }
 
 function RehCell({ row }: RenderCellProps<GuestWithRsvp>) {
@@ -1515,6 +1540,15 @@ export function GuestTable({
       sortable: true,
       resizable: true,
       renderCell: FriDinCell,
+    },
+    {
+      key: "friDinComing",
+      name: "Fri Din Coming",
+      width: columnWidths.friDinComing,
+      minWidth: 120,
+      sortable: true,
+      resizable: true,
+      renderCell: FriDinComingCell,
     },
     {
       key: "reh",

@@ -123,6 +123,7 @@ function getSortKey(value: string | undefined): AdminSortKey {
     value === "rsvp" ||
     value === "attending" ||
     value === "friDin" ||
+    value === "friDinComing" ||
     value === "reh" ||
     value === "fuckYes" ||
     value === "giard" ||
@@ -156,7 +157,7 @@ function rsvpSortValue(status: string | null) {
   return 4;
 }
 
-function sortGuests<T extends { name: string; guestCount: number; inviteSent: boolean; rsvpStatus: string | null; attendingCount: number | null; friDin: boolean; reh: boolean; fuckYes: boolean; giard: boolean; groomsmenPhotos: boolean; showerbag: string; sortOrder: number; id: number }>(
+function sortGuests<T extends { name: string; guestCount: number; inviteSent: boolean; rsvpStatus: string | null; attendingCount: number | null; friDin: boolean; friDinComing: boolean; reh: boolean; fuckYes: boolean; giard: boolean; groomsmenPhotos: boolean; showerbag: string; sortOrder: number; id: number }>(
   guests: T[],
   sortKey: AdminSortKey,
   sortDirection: AdminSortDirection,
@@ -184,6 +185,9 @@ function sortGuests<T extends { name: string; guestCount: number; inviteSent: bo
     }
     if (sortKey === "friDin") {
       return multiplier * (Number(a.friDin) - Number(b.friDin) || a.sortOrder - b.sortOrder);
+    }
+    if (sortKey === "friDinComing") {
+      return multiplier * (Number(a.friDinComing) - Number(b.friDinComing) || a.sortOrder - b.sortOrder);
     }
     if (sortKey === "reh") {
       return multiplier * (Number(a.reh) - Number(b.reh) || a.sortOrder - b.sortOrder);
@@ -248,7 +252,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const activeDirection = getSortDirection(getSearchParam(resolvedSearchParams, "dir"));
   const sortedGuests = sortGuests(guests, activeSortKey, activeDirection);
   const isDefaultSort = activeSortKey === "default";
-  const { yesCount, yesMaybeCount, yesMaybeNoResponseCount, friDinnerCount } =
+  const { yesCount, yesMaybeCount, yesMaybeNoResponseCount, friDinnerCount, friDinnerComingCount } =
     calculateRsvpSummaryCounts(guests);
   const incomplete = findIncompleteRsvps(guests);
   const incompleteCount =
@@ -296,7 +300,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             </Link>
             <AdminCsvExportButton auditEvents={auditEvents} guests={sortedGuests} />
             <AttendeeExportButtons />
-            <div className="grid grid-cols-1 overflow-hidden border border-[#df7fa3] bg-[#fff8fb] text-xs sm:grid-cols-4">
+            <div className="grid grid-cols-1 overflow-hidden border border-[#df7fa3] bg-[#fff8fb] text-xs sm:grid-cols-5">
               <div className="border-r border-[#efb5c9] px-2 py-1">
                 <span className="text-[#8f5070]">Yes</span>
                 <span className="ml-2 font-semibold tabular-nums text-[#8f2448]">
@@ -315,10 +319,16 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                   {yesMaybeNoResponseCount}
                 </span>
               </div>
-              <div className="px-2 py-1">
-                <span className="text-[#8f5070]">Fri Dinner</span>
+              <div className="border-r border-[#efb5c9] px-2 py-1">
+                <span className="text-[#8f5070]">Fri Dinner Invited</span>
                 <span className="ml-2 font-semibold tabular-nums text-[#7a1239]">
                   {friDinnerCount}
+                </span>
+              </div>
+              <div className="px-2 py-1">
+                <span className="text-[#8f5070]">Fri Dinner Coming</span>
+                <span className="ml-2 font-semibold tabular-nums text-[#7a1239]">
+                  {friDinnerComingCount}
                 </span>
               </div>
             </div>

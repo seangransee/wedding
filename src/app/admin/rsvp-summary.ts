@@ -3,6 +3,7 @@ export type RsvpSummaryGuest = {
   rsvpStatus: "yes" | "no" | "deciding" | null;
   attendingCount: number | null;
   friDin?: boolean;
+  friDinComing?: boolean;
 };
 
 export type RsvpSummaryCounts = {
@@ -10,6 +11,7 @@ export type RsvpSummaryCounts = {
   yesMaybeCount: number;
   yesMaybeNoResponseCount: number;
   friDinnerCount: number;
+  friDinnerComingCount: number;
 };
 
 export function calculateRsvpSummaryCounts(
@@ -19,6 +21,7 @@ export function calculateRsvpSummaryCounts(
   let maybeCount = 0;
   let noResponseCount = 0;
   let friDinnerCount = 0;
+  let friDinnerComingCount = 0;
 
   for (const guest of guests) {
     if (guest.rsvpStatus === "yes") {
@@ -32,11 +35,16 @@ export function calculateRsvpSummaryCounts(
     // Friday dinner: for guests flagged for Fri Din, count actual attendees
     // when they've said yes, otherwise the invitation's max (deciding / no
     // response). Guests who declined ("no") contribute nothing.
+    // Friday dinner coming counts the same way, but only for invitations
+    // also flagged as coming (always a subset of Friday dinner invited).
+    const fridayHeadcount =
+      guest.rsvpStatus === "yes" ? guest.attendingCount ?? 0
+      : guest.rsvpStatus === "deciding" || guest.rsvpStatus === null ? guest.guestCount
+      : 0;
     if (guest.friDin) {
-      if (guest.rsvpStatus === "yes") {
-        friDinnerCount += guest.attendingCount ?? 0;
-      } else if (guest.rsvpStatus === "deciding" || guest.rsvpStatus === null) {
-        friDinnerCount += guest.guestCount;
+      friDinnerCount += fridayHeadcount;
+      if (guest.friDinComing) {
+        friDinnerComingCount += fridayHeadcount;
       }
     }
   }
@@ -48,6 +56,7 @@ export function calculateRsvpSummaryCounts(
     yesMaybeCount,
     yesMaybeNoResponseCount: yesMaybeCount + noResponseCount,
     friDinnerCount,
+    friDinnerComingCount,
   };
 }
 
