@@ -2,11 +2,9 @@
 
 ### Surprise Activity
 
-Details in texts
+9:30 – 10:00 am
 
 Wear normal clothes. Bring tux in bag.
-
-There will be food
 
 - 1600 Club (Lower Level) at [The Blackstone Hotel](https://maps.app.goo.gl/UKgUKENz1W4efCC7A)
 - 636 S. Michigan Ave

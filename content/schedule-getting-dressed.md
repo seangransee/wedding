@@ -2,6 +2,8 @@
 
 ### Getting dressed and photos
 
-Details in texts
+10:00 am
+
+There will be sandwiches or some shit like that
 
 - All over the city
