@@ -24,7 +24,7 @@ Matron of Honor
 
 ![Melissa Brown](/wedding-party/melissa-brown.webp)
 
-Description coming soon.
+Melissa is Lexi’s sorority “little” and one of the college friendships that has only gotten better with time. Together they’ve been through all of life’s highs and lows, and they’ve always known they could count on each other. These days the boot-and-rally nights have given way to more sophisticated outings, but they still have just as much fun. Fun fact: Melissa is the only one of Lexi’s roommates she still talks to regularly (out of three, but still!).
 
 ### Mark McLoughlin
 
@@ -36,13 +36,13 @@ Groomsman
 
 Mark is one of Sean’s first lasting friendships from college, and they lived together in both Evanston and Chicago. This lovable weirdo has formed many traditions with Sean, such as dressing up in a suit every Thursday to drink beers from around the world, and a Wednesday night tradition that we won’t mention here. He was also the mascot at Northwestern University and brings that Big Mascot Energy into every room he enters.
 
-### Natalie Dulin
+### Alanna Condren
 
 Bridesmaid
 
-![Natalie Dulin](/wedding-party/natalie-dulin.webp)
+![Alanna Condren](/wedding-party/alanna-condren.webp)
 
-Description coming soon.
+Alanna and Lexi met playing beach volleyball at North Avenue Beach in Chicago, the same way Lexi met Sean 😮 They quickly became close, singing karaoke together, bonding in LA, and catching an unforgettable Jonas Brothers show with only 300 people in the crowd. Fun fact: the two of them even made it into the Jonas Brothers’ second documentary!
 
 ### Alec Bronder
 
@@ -54,10 +54,10 @@ Groomsman
 
 Alec and Sean became friends during Alec’s freshman year at Northwestern and kept hanging out constantly throughout college and into their 20s living in Chicago. Aside from the day-to-day seananigans they’ve gotten up to over the years, what really stands out are all the trips they’ve been on together. Some of Sean’s fondest memories from his 20s are from all their trips to Madison for Halloween and New Orleans for Jazz Fest. During Sean’s 3 years abroad when he was going through Bronder withdrawal, he expanded to hanging out with other Bronders.
 
-### Alanna Condren
+### Natalie Dulin
 
 Bridesmaid
 
-![Alanna Condren](/wedding-party/alanna-condren.webp)
+![Natalie Dulin](/wedding-party/natalie-dulin.webp)
 
-Description coming soon.
+Natalie and Lexi go back so far that Lexi can’t say exactly when they met, though it was most likely in Jeff’s 6–9 class at Near North Montessori. They played soccer and flute together, and in the landline days they knew each other’s phone numbers by heart so they could call to coordinate outfits. Lexi has always loved Natalie’s parents’ cooking, one of the many perks of a lifelong friendship. Fun fact: Natalie is one of Lexi’s few friends who know her as Alex!
