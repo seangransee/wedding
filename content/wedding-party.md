@@ -61,3 +61,27 @@ Bridesmaid
 ![Natalie Dulin](/wedding-party/natalie-dulin.webp)
 
 Natalie and Lexi go back so far that Lexi can’t say exactly when they met, though it was most likely in Jeff’s 6–9 class at Near North Montessori. They played soccer and flute together, and in the landline days they knew each other’s phone numbers by heart so they could call to coordinate outfits. Lexi has always loved Natalie’s parents’ cooking, one of the many perks of a lifelong friendship. Fun fact: Natalie is one of Lexi’s few friends who know her as Alex!
+
+### Raelynn Fleener
+
+Junior Bridesmaid
+
+![Raelynn Fleener](/wedding-party/raelynn-fleener.webp)
+
+Description coming soon.
+
+### Dylan Fleener
+
+Flower Girl
+
+![Dylan Fleener](/wedding-party/dylan-fleener.webp)
+
+Description coming soon.
+
+### Cole Fleener
+
+Ring Bearer Minder
+
+![Cole Fleener](/wedding-party/cole-fleener.webp)
+
+Description coming soon.

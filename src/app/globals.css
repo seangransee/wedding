@@ -464,8 +464,9 @@ body {
     grid-template-columns: 1fr 1fr;
   }
 
-  /* An odd one out at the top (the officiant) gets its own centered row so the sides still pair up. */
-  .wedding-party-member:first-child:nth-last-child(2n + 1) {
+  /* The officiant gets their own centered row so the sides still pair up, and an odd one out at the end does too. */
+  .wedding-party-member:first-child,
+  .wedding-party-member:last-child:nth-child(2n) {
     grid-column: 1 / -1;
     justify-self: center;
     inline-size: calc(50% - 0.425rem);

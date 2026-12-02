@@ -16,9 +16,6 @@
 
 {wedding-party}
 
-- Flower Girl: Dylan Fleener
-- Junior Bridesmaid: Raelynn Fleener
-- Ring Bearer Minder: Cole Fleener
 - Ring Bearer: Nala {paw}
 
 #### Readings
