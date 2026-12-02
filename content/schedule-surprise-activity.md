@@ -1,6 +1,6 @@
 ## Saturday, December 12, 2026
 
-### Surprise Activity
+### Stupid Activity
 
 9:30 – 10:00 am
 

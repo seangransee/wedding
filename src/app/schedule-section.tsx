@@ -94,7 +94,7 @@ const PARTY_EVENT_TITLES = new Set(["Welcome Party", "Ceremony & Reception"]);
 const MEMBER_ONLY_EVENT_TITLES = new Set([
   "Wedding Rehearsal",
   "Breakfast",
-  "Surprise Activity",
+  "Stupid Activity",
   "Getting dressed and photos",
 ]);
 
