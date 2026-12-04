@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["pdfkit"],
   devIndicators: false,
+  // The table insert PDF reads these by computed paths, which file tracing can't follow.
+  outputFileTracingIncludes: {
+    "/admin/table-inserts/pdf": ["./public/table-inserts/**", "./public/fonts/CormorantGaramond-*.ttf"],
+  },
   async headers() {
     return [
       {

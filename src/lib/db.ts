@@ -3,6 +3,7 @@ import { neon } from "@neondatabase/serverless";
 import { Pool, type QueryResultRow } from "pg";
 import { CONFIRMED_ATTENDEES_SQL, type ConfirmedAttendee } from "./attendee-export";
 import type { MailingAddress } from "./mailing-address";
+import type { TableInsertCrop } from "./table-inserts";
 import {
   defaultTableSize,
   type SeatingArea,
@@ -2253,4 +2254,28 @@ export async function deleteSeatingVersionById(versionId: string) {
   );
 
   return rows[0]?.deleted ?? false;
+}
+
+/** Saved table-insert photo crops by photo file name (migration 031). */
+export async function listTableInsertCrops(): Promise<Record<string, TableInsertCrop>> {
+  const rows = await sql().query<{ photo: string; crop_x: number; crop_y: number; crop_size: number }>(
+    `SELECT photo, crop_x, crop_y, crop_size FROM wedding_table_insert_crops`,
+  );
+  return Object.fromEntries(rows.map((row) => [
+    row.photo,
+    { x: Number(row.crop_x), y: Number(row.crop_y), size: Number(row.crop_size) },
+  ]));
+}
+
+export async function saveTableInsertCrop(photo: string, crop: TableInsertCrop) {
+  await sql().query(
+    `INSERT INTO wedding_table_insert_crops (photo, crop_x, crop_y, crop_size, updated_at)
+     VALUES ($1, $2, $3, $4, now())
+     ON CONFLICT (photo) DO UPDATE
+     SET crop_x = EXCLUDED.crop_x,
+         crop_y = EXCLUDED.crop_y,
+         crop_size = EXCLUDED.crop_size,
+         updated_at = now()`,
+    [photo, crop.x, crop.y, crop.size],
+  );
 }

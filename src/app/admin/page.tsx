@@ -281,6 +281,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               Seating chart
             </Link>
             <Link
+              href="/admin/table-inserts"
+              className="inline-flex h-8 items-center justify-center border border-[#df7fa3] bg-[#fff8fb] px-3 text-xs font-semibold uppercase tracking-[0.08em] text-[#7a1239] transition hover:border-[#be185d] hover:bg-[#fff1f7]"
+            >
+              Table numbers
+            </Link>
+            <Link
               href="/admin/photos"
               className="inline-flex h-8 items-center justify-center border border-[#df7fa3] bg-[#fff8fb] px-3 text-xs font-semibold uppercase tracking-[0.08em] text-[#7a1239] transition hover:border-[#be185d] hover:bg-[#fff1f7]"
             >

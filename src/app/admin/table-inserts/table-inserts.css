@@ -1,0 +1,190 @@
+/* Table number cards on /admin/table-inserts. Each card is laid out at print size (5 x 7 in = 480 x 672 CSS px)
+   and scaled down with zoom; src/lib/table-insert-pdf.ts draws the same card from these measurements, so change
+   both together. All forest green on white, in Cormorant Garamond (the site's primary serif). */
+
+.table-insert-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  justify-items: center;
+  list-style: none;
+  padding: 0;
+}
+
+.table-insert-frame {
+  box-shadow: 0 1px 2px rgba(27, 74, 50, 0.12), 0 12px 30px -18px rgba(27, 74, 50, 0.45);
+  zoom: 0.5;
+}
+
+@media (max-width: 639px) {
+  .table-insert-frame {
+    zoom: 0.7;
+  }
+}
+
+.table-insert-card {
+  --ink: #1b4a32;
+  --ink-soft: rgba(27, 74, 50, 0.45);
+  align-items: center;
+  background: #fff;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-geist-sans), Georgia, serif;
+  font-variant-numeric: lining-nums;
+  height: 672px;
+  /* "TABLE" + number at the top, the city at the bottom, the photo centered between them. The photo leaves
+     0.25in at each side, and these paddings put the top of "TABLE" and the bottom of the city about 0.25in
+     from the paper's edges to match. */
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 20px 0 19px;
+  text-align: center;
+  width: 480px;
+}
+
+.table-insert-card p {
+  margin: 0;
+}
+
+/* "TABLE" in the program's spaced small caps, between short rules. */
+.table-insert-eyebrow {
+  align-items: center;
+  display: flex;
+  font-size: 15px;
+  font-weight: 600;
+  gap: 14px;
+  justify-content: center;
+  letter-spacing: 0.32em;
+  line-height: normal;
+  padding-left: 0.32em; /* balance the trailing letter-spacing */
+  text-transform: uppercase;
+}
+
+.table-insert-eyebrow::before,
+.table-insert-eyebrow::after {
+  background: var(--ink-soft);
+  content: "";
+  height: 1px;
+  width: 34px;
+}
+
+.table-insert-card .table-insert-number {
+  font-size: 124px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.8;
+  margin-top: 0.08in;
+}
+
+/* The photo, matted with one fine rule. */
+.table-insert-photo {
+  background: none;
+  border: 1px solid var(--ink-soft);
+  display: block;
+  padding: 6px;
+  position: relative;
+  width: 4.5in;
+}
+
+button.table-insert-photo {
+  cursor: pointer;
+}
+
+.table-insert-slot {
+  aspect-ratio: 1;
+  background: #d9d9d9;
+  display: block;
+}
+
+.table-insert-crop {
+  aspect-ratio: 1;
+  display: block;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.table-insert-crop img {
+  display: block;
+  max-width: none;
+  position: absolute;
+  user-select: none;
+}
+
+.table-insert-recrop {
+  background: rgba(27, 74, 50, 0.85);
+  border-radius: 999px;
+  bottom: 22px;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 600;
+  left: 50%;
+  letter-spacing: 0.12em;
+  opacity: 0;
+  padding: 8px 22px;
+  position: absolute;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+  transition: opacity 0.15s;
+}
+
+button.table-insert-photo:hover .table-insert-recrop,
+button.table-insert-photo:focus-visible .table-insert-recrop {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .table-insert-recrop {
+    opacity: 1;
+  }
+}
+
+.table-insert-place {
+  align-items: center;
+  display: flex;
+  font-size: 30px;
+  font-style: italic;
+  gap: 10px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.table-insert-flag {
+  font-family: "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 0.7em;
+  font-style: normal;
+  line-height: 1;
+  position: relative;
+  top: 1px;
+}
+
+/* The crop editor: the whole photo, with the crop as a clear square over a dimmed photo. */
+.table-insert-crop-stage {
+  cursor: move;
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+
+.table-insert-crop-stage img {
+  display: block;
+  height: 100%;
+  pointer-events: none;
+  width: 100%;
+}
+
+.table-insert-crop-box {
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+  outline: 1px solid rgba(0, 0, 0, 0.4);
+  position: absolute;
+}
+
+.table-insert-crop-preview {
+  border: 1px solid rgba(27, 74, 50, 0.45);
+  padding: 3px;
+  width: 9rem;
+}
