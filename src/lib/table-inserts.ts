@@ -38,7 +38,7 @@ export const TABLE_INSERT_PLACES: Record<string, TableInsertPlace> = {
   "Munich, Germany": { flag: "DE", photo: "munich-oktoberfest.jpg", width: 1350, height: 1800 },
   "Paris, France": { flag: "FR", photo: "paris.jpg", width: 1800, height: 1350 },
   "Positano, Italy": { flag: "IT", photo: "amalfi-coast.jpg", width: 1350, height: 1800 },
-  "Prague, Czechia": { flag: "CZ", photo: "prague.jpg", width: 1800, height: 1350 },
+  "Prague, Czechia": { flag: "CZ", photo: "prague-clock.jpg", width: 1350, height: 1800 },
   "San Francisco, California": { flag: "US", photo: "san-francisco.jpg", width: 1350, height: 1800 },
   "Seoul, South Korea": { flag: "KR", photo: "seoul-lanterns.jpg", width: 1800, height: 1350 },
   "Sofia, Bulgaria": { flag: "BG", photo: "sofia-cathedral.jpg", width: 1100, height: 1531 },
