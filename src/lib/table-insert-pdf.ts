@@ -13,9 +13,9 @@ const SOFT = 0.45; // opacity of the fine rules and the photo's mat line
 const EYEBROW = { size: 15, spacing: 4.8, baseline: 34.1, rule: 34, gap: 14, ruleY: 29.25 };
 const NUMBER = { size: 124, spacing: -2.48, baseline: 137.5 };
 const PHOTO = { x: 24, y: 166.69, size: 432, inset: 7 };
-// The city line sits 8px above the card's bottom padding (the page's .table-insert-place lifts it the same
+// The city line sits 12px above the card's bottom padding (the page's .table-insert-place lifts it the same
 // amount); its baseline and the flag move with its (shrunk) size.
-const PLACE = { size: 30, minSize: 18, bottom: 645, flagRatio: 0.7, gap: 10, maxWidth: 432 };
+const PLACE = { size: 30, minSize: 18, bottom: 641, flagRatio: 0.7, gap: 10, maxWidth: 432 };
 // Photos are cut to their crop and saved at about 250 dpi for the 4.35 in print: sharp enough for photo paper,
 // and small enough that the whole PDF stays under Vercel's 4.5 MB response limit.
 const PHOTO_PIXELS = 1100;
