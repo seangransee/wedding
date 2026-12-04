@@ -22,7 +22,6 @@ export type TableInsertPlace = {
  * exactly. A name not listed here still gets a card: a gray box instead of the photo and no flag.
  */
 export const TABLE_INSERT_PLACES: Record<string, TableInsertPlace> = {
-  "Amalfi Coast, Italy": { flag: "IT", photo: "amalfi-coast.jpg", width: 1350, height: 1800 },
   "Bangkok, Thailand": { flag: "TH", photo: "bangkok-songkran.jpg", width: 1350, height: 1800 },
   "Chiang Mai, Thailand": { flag: "TH", photo: "chiang-mai.jpg", width: 1800, height: 1350 },
   "Da Nang, Vietnam": { flag: "VN", photo: "da-nang.jpg", width: 1350, height: 1800 },
@@ -38,6 +37,7 @@ export const TABLE_INSERT_PLACES: Record<string, TableInsertPlace> = {
   "Moscow, Russia": { flag: "RU", photo: "moscow.jpg", width: 1350, height: 1800 },
   "Munich, Germany": { flag: "DE", photo: "munich-oktoberfest.jpg", width: 1350, height: 1800 },
   "Paris, France": { flag: "FR", photo: "paris.jpg", width: 1800, height: 1350 },
+  "Positano, Italy": { flag: "IT", photo: "amalfi-coast.jpg", width: 1350, height: 1800 },
   "Prague, Czechia": { flag: "CZ", photo: "prague.jpg", width: 1800, height: 1350 },
   "San Francisco, California": { flag: "US", photo: "san-francisco.jpg", width: 1350, height: 1800 },
   "Seoul, South Korea": { flag: "KR", photo: "seoul-lanterns.jpg", width: 1800, height: 1350 },
