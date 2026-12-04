@@ -22,27 +22,27 @@ export type TableInsertPlace = {
  * exactly. A name not listed here still gets a card: a gray box instead of the photo and no flag.
  */
 export const TABLE_INSERT_PLACES: Record<string, TableInsertPlace> = {
-  "Bangkok, Thailand": { flag: "TH", photo: "bangkok.jpg", width: 1350, height: 1800 },
+  "Amalfi Coast, Italy": { flag: "IT", photo: "amalfi-coast.jpg", width: 1350, height: 1800 },
+  "Bangkok, Thailand": { flag: "TH", photo: "bangkok-songkran.jpg", width: 1350, height: 1800 },
   "Chiang Mai, Thailand": { flag: "TH", photo: "chiang-mai.jpg", width: 1800, height: 1350 },
-  "George Town, Malaysia": { flag: "MY", photo: "george-town.jpg", width: 1800, height: 1350 },
-  "Gili Air, Indonesia": { flag: "ID", photo: "gili-air.jpg", width: 1800, height: 1350 },
-  "Hoi An, Vietnam": { flag: "VN", photo: "hoi-an.jpg", width: 1800, height: 1350 },
-  "Hong Kong": { flag: "HK", photo: "hong-kong.jpg", width: 1800, height: 1350 },
+  "Da Nang, Vietnam": { flag: "VN", photo: "da-nang.jpg", width: 1350, height: 1800 },
+  "George Town, Malaysia": { flag: "MY", photo: "george-town-night.jpg", width: 1350, height: 1800 },
+  "Gili Air, Indonesia": { flag: "ID", photo: "gili-air-horses.jpg", width: 1012, height: 1800 },
+  "Hong Kong": { flag: "HK", photo: "hong-kong-ferry.jpg", width: 1012, height: 1800 },
   "Istanbul, Turkey": { flag: "TR", photo: "istanbul.jpg", width: 1800, height: 1350 },
   "Jammu, India": { flag: "IN", photo: "jammu.jpg", width: 1800, height: 1350 },
+  "Kyoto, Japan": { flag: "JP", photo: "kyoto.jpg", width: 1800, height: 1350 },
   "Luang Prabang, Laos": { flag: "LA", photo: "luang-prabang.jpg", width: 1800, height: 1350 },
-  "Mexico City, Mexico": { flag: "MX", photo: "mexico-city.jpg", width: 1800, height: 1350 },
+  "Mexico City, Mexico": { flag: "MX", photo: "mexico-city-teotihuacan.jpg", width: 1350, height: 1800 },
   "Montréal, Canada": { flag: "CA", photo: "montreal.jpg", width: 1800, height: 1350 },
   "Moscow, Russia": { flag: "RU", photo: "moscow.jpg", width: 1350, height: 1800 },
-  "Munich, Germany": { flag: "DE", photo: "munich.jpg", width: 1800, height: 1350 },
-  "Napoli, Italy": { flag: "IT", photo: "napoli.jpg", width: 1800, height: 1350 },
+  "Munich, Germany": { flag: "DE", photo: "munich-oktoberfest.jpg", width: 1350, height: 1800 },
   "Paris, France": { flag: "FR", photo: "paris.jpg", width: 1800, height: 1350 },
   "Prague, Czechia": { flag: "CZ", photo: "prague.jpg", width: 1800, height: 1350 },
   "San Francisco, California": { flag: "US", photo: "san-francisco.jpg", width: 1350, height: 1800 },
-  "Seoul, South Korea": { flag: "KR", photo: "seoul.jpg", width: 1800, height: 1350 },
-  "Sofia, Bulgaria": { flag: "BG", photo: "sofia.jpg", width: 1800, height: 1350 },
+  "Seoul, South Korea": { flag: "KR", photo: "seoul-lanterns.jpg", width: 1800, height: 1350 },
+  "Sofia, Bulgaria": { flag: "BG", photo: "sofia-cathedral.jpg", width: 1100, height: 1531 },
   "Suzhou, China": { flag: "CN", photo: "suzhou.jpg", width: 1200, height: 1800 },
-  "Tokyo, Japan": { flag: "JP", photo: "tokyo.jpg", width: 1800, height: 1350 },
 };
 
 /**

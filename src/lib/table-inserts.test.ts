@@ -27,7 +27,7 @@ test("inserts come from each table's number and name labels", () => {
     [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }],
     [
       label("a", "number", "10"),
-      label("a", "name", "Tokyo, Japan"),
+      label("a", "name", "Kyoto, Japan"),
       label("b", "number", "2"),
       label("b", "name", "Somewhere New"),
       label("c", "name", "Paris, France"), // no number: no card
@@ -35,15 +35,15 @@ test("inserts come from each table's number and name labels", () => {
       label("d", "number", "99", 5), // a newer duplicate number is ignored
       label(null, "number", "3"), // in the list, not on a table
     ],
-    { "tokyo.jpg": { x: 0.2, y: 0, size: 1 } },
+    { "kyoto.jpg": { x: 0.2, y: 0, size: 1 } },
   );
   assert.deepEqual(inserts, [
     { number: "2", city: "Somewhere New", flag: null, photo: null },
     {
       number: "10",
-      city: "Tokyo, Japan",
+      city: "Kyoto, Japan",
       flag: "JP",
-      photo: { file: "tokyo.jpg", src: "/table-inserts/tokyo.jpg", width: 1800, height: 1350, crop: { x: 0.2, y: 0, size: 1 } },
+      photo: { file: "kyoto.jpg", src: "/table-inserts/kyoto.jpg", width: 1800, height: 1350, crop: { x: 0.2, y: 0, size: 1 } },
     },
     { number: "Sexi", city: "", flag: null, photo: null },
   ]);
