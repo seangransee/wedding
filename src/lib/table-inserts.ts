@@ -27,7 +27,7 @@ export const TABLE_INSERT_PLACES: Record<string, TableInsertPlace> = {
   "George Town, Malaysia": { flag: "MY", photo: "george-town-night.jpg", width: 1350, height: 1800 },
   "Gili Air, Indonesia": { flag: "ID", photo: "gili-air-horses.jpg", width: 1012, height: 1800 },
   "Hoi An, Vietnam": { flag: "VN", photo: "hoi-an-lanterns.jpg", width: 1800, height: 1350 },
-  "Hong Kong": { flag: "HK", photo: "hong-kong-ferry.jpg", width: 1012, height: 1800 },
+  "Hong Kong": { flag: "HK", photo: "hong-kong-sevens.jpg", width: 1350, height: 1800 },
   "Istanbul, Turkey": { flag: "TR", photo: "istanbul-blue-mosque.jpg", width: 1350, height: 1800 },
   "Jammu, India": { flag: "IN", photo: "jammu-wedding.jpg", width: 1800, height: 1350 },
   "Kyoto, Japan": { flag: "JP", photo: "kyoto.jpg", width: 1800, height: 1350 },
