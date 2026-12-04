@@ -40,33 +40,48 @@ const POSTER = {
 
   fonts: {
     script: "public/fonts/GreatVibes-Regular.ttf",
-    italic: "public/fonts/CormorantGaramond-Italic.ttf",
+    // Cormorant Garamond 600 italic, converted from src/fonts' WOFF2 (PDFKit can't embed WOFF2).
+    italic: "print/welcome-poster/fonts/CormorantGaramond-SemiBoldItalic.ttf",
   },
 
   // Centered lines of text; `baseline` is where the letters sit.
   text: [
     { text: "Welcome", font: "script", size: 185, baseline: 4.35 },
-    { text: "to the wedding of", font: "italic", size: 58, baseline: 5.6 },
-    { text: "Sean & Lexi  ·  12.12.26", font: "italic", size: 58, baseline: 6.6 },
-    { text: "Here’s to today, tomorrow,", font: "script", size: 104, baseline: 23.7 },
-    { text: "and every wrinkle in between.", font: "script", size: 104, baseline: 25.4 },
-    { text: "scan to view the program", font: "italic", size: 75, baseline: 32.85 },
-    { text: "#SexiWedding", font: "italic", size: 58, baseline: 34.05 },
+    { text: "to the wedding of", font: "italic", size: 52, baseline: 5.55 },
+    { text: "Sean & Lexi", font: "italic", size: 104, baseline: 7.05 },
+    { text: "12 · 12 · 26", font: "italic", size: 60, baseline: 8.0 },
+    { text: "Here’s to today, tomorrow,", font: "script", size: 104, baseline: 23.4 },
+    { text: "and every wrinkle in between.", font: "script", size: 104, baseline: 25.1 },
+    { text: "scan to view the program", font: "italic", size: 75, baseline: 32.65 },
+    { text: "#SexiWedding", font: "italic", size: 58, baseline: 33.85 },
   ],
 
   photo: {
     file: "hands.jpg",
     // Spans the black panel inside the green border, so the arms run off both sides.
     cropTop: 0, // source pixels cut off the top (out-of-focus shoulders)
-    top: 7.6, // where the (cropped) photo's top edge sits
+    top: 7.0, // where the (cropped) photo's top edge sits
     fadeTop: 4.0, // height of the fade from black at the photo's top edge
     fadeBottom: 1.85, // and at its bottom edge
+    // Darken the out-of-focus shoulders above the hands, so the hands come out of black.
+    // `outline` traces the top edge of the arms and hands as [x, y] fractions of the
+    // photo's width and height (for a different photo, trace it again). Everything above
+    // it turns black, easing back to the photo over `feather` and stopping `gap` above it.
+    shade: {
+      outline: [
+        [0, 0.34], [0.1, 0.36], [0.2, 0.37], [0.3, 0.37], [0.35, 0.365], [0.4, 0.33],
+        [0.45, 0.295], [0.5, 0.28], [0.55, 0.275], [0.6, 0.29], [0.65, 0.3], [0.7, 0.31],
+        [0.75, 0.305], [0.8, 0.29], [0.85, 0.26], [0.9, 0.23], [0.95, 0.19], [1, 0.16],
+      ],
+      gap: 0.012,
+      feather: 0.07,
+    },
     ppi: 240, // resampling target at the printed size
   },
 
   qr: {
     url: "https://sexiwedding.com/program",
-    top: 26.7,
+    top: 26.5,
     size: 5.0, // pink square, including its quiet zone
     margin: 2, // quiet zone, in modules
     errorCorrectionLevel: "M",
@@ -112,12 +127,27 @@ async function preparePhoto() {
     const smooth = clamped * clamped * (3 - 2 * clamped);
     return smooth * smooth;
   };
+  // The outline's height at each column, in pixels.
+  const { outline, gap, feather } = p.photo.shade;
+  const outlineY = new Float32Array(info.width);
+  for (let x = 0; x < info.width; x++) {
+    const fx = x / (info.width - 1);
+    let k = 0;
+    while (k < outline.length - 2 && outline[k + 1][0] < fx) k++;
+    const [[x0, y0], [x1, y1]] = [outline[k], outline[k + 1]];
+    outlineY[x] = (y0 + ((fx - x0) / (x1 - x0)) * (y1 - y0) - gap) * info.height;
+  }
+  const featherPx = feather * info.height;
   for (let y = 0; y < info.height; y++) {
-    const factor = ease(y / topFade) * ease((info.height - 1 - y) / bottomFade);
-    if (factor === 1) continue;
-    const start = y * info.width * info.channels;
-    const end = start + info.width * info.channels;
-    for (let i = start; i < end; i++) data[i] = Math.round(data[i] * factor);
+    const fade = ease(y / topFade) * ease((info.height - 1 - y) / bottomFade);
+    for (let x = 0; x < info.width; x++) {
+      // 0 well above the outline, easing to 1 at `gap` above it.
+      const shade = y >= outlineY[x] ? 1 : ease(1 - (outlineY[x] - y) / featherPx);
+      const factor = fade * shade;
+      if (factor === 1) continue;
+      const i = (y * info.width + x) * info.channels;
+      for (let c = 0; c < info.channels; c++) data[i + c] = Math.round(data[i + c] * factor);
+    }
   }
   const jpeg = await sharp(data, { raw: info })
     .jpeg({ quality: 92, chromaSubsampling: "4:4:4" })
