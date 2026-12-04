@@ -33,6 +33,7 @@ The package currently uses `next` 16.x with React 19, Tailwind CSS 4, TypeScript
 - `npm run db:migrate` - Run every SQL file in `migrations/` against `DATABASE_URL`.
 - `npm run photos:generate` - Regenerate static WebP gallery assets and `src/lib/generated/photo-manifest.json` from repo-root `photos/`.
 - `npm run registry:generate` - Regenerate the static receiving QR SVG after changing the verified Venmo URL in `src/lib/registry.json`.
+- `npm run poster:welcome` - Regenerate `print/welcome-poster/welcome-poster.pdf`, the 18 x 24 in reception welcome poster (print only, never on the site; vector text, frame and QR to `/program`, with `hands.jpg` the only raster). Layout, sizes, colors and text are the `POSTER` settings at the top of `print/welcome-poster/generate.mjs`.
 
 Web fonts are self-hosted with `next/font/local` from `src/fonts/` (latin-subset WOFF2 files plus `index.ts`, licenses in `OFL.md`). Do not switch back to `next/font/google`: its build-time downloads made Vercel builds fail intermittently. To add a weight or font, commit its WOFF2 file there and add it to `src/fonts/index.ts`.
 
