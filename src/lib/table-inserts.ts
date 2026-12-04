@@ -24,9 +24,9 @@ export type TableInsertPlace = {
 export const TABLE_INSERT_PLACES: Record<string, TableInsertPlace> = {
   "Bangkok, Thailand": { flag: "TH", photo: "bangkok-songkran.jpg", width: 1350, height: 1800 },
   "Chiang Mai, Thailand": { flag: "TH", photo: "chiang-mai.jpg", width: 1800, height: 1350 },
-  "Da Nang, Vietnam": { flag: "VN", photo: "da-nang.jpg", width: 1350, height: 1800 },
   "George Town, Malaysia": { flag: "MY", photo: "george-town-night.jpg", width: 1350, height: 1800 },
   "Gili Air, Indonesia": { flag: "ID", photo: "gili-air-horses.jpg", width: 1012, height: 1800 },
+  "Hoi An, Vietnam": { flag: "VN", photo: "hoi-an-lanterns.jpg", width: 1800, height: 1350 },
   "Hong Kong": { flag: "HK", photo: "hong-kong-ferry.jpg", width: 1012, height: 1800 },
   "Istanbul, Turkey": { flag: "TR", photo: "istanbul-blue-mosque.jpg", width: 1350, height: 1800 },
   "Jammu, India": { flag: "IN", photo: "jammu.jpg", width: 1800, height: 1350 },
