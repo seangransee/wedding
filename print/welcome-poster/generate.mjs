@@ -48,10 +48,10 @@ const POSTER = {
     { text: "Welcome", font: "script", size: 185, baseline: 4.35 },
     { text: "to the wedding of", font: "italic", size: 58, baseline: 5.6 },
     { text: "Sean & Lexi  ·  12.12.26", font: "italic", size: 58, baseline: 6.6 },
-    { text: "Here’s to today, tomorrow,", font: "script", size: 104, baseline: 23.8 },
-    { text: "and every wrinkle in between.", font: "script", size: 104, baseline: 25.5 },
-    { text: "scan to view the program", font: "italic", size: 75, baseline: 32.35 },
-    { text: "#SexiWedding", font: "italic", size: 58, baseline: 33.65 },
+    { text: "Here’s to today, tomorrow,", font: "script", size: 104, baseline: 23.7 },
+    { text: "and every wrinkle in between.", font: "script", size: 104, baseline: 25.4 },
+    { text: "scan to view the program", font: "italic", size: 75, baseline: 32.85 },
+    { text: "#SexiWedding", font: "italic", size: 58, baseline: 34.05 },
   ],
 
   photo: {
@@ -66,8 +66,8 @@ const POSTER = {
 
   qr: {
     url: "https://sexiwedding.com/program",
-    top: 27.0,
-    size: 4.2, // pink square, including its quiet zone
+    top: 26.7,
+    size: 5.0, // pink square, including its quiet zone
     margin: 2, // quiet zone, in modules
     errorCorrectionLevel: "M",
   },
