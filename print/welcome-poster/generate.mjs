@@ -6,7 +6,7 @@
  * Writes two print-ready PDFs next to this file:
  * - welcome-poster-24x36.pdf: exactly 24 x 36 in. Use it where the upload asks for
  *   the finished size (Staples' poster upload).
- * - welcome-poster-24x36-bleed.pdf: 24.25 x 36.25 in, with 1/8 in of green bleed on
+ * - welcome-poster-24x36-bleed.pdf: 24.25 x 36.25 in, with 1/8 in of black bleed on
  *   every side and its TrimBox at 24 x 36, for shops that ask for bleed.
  *
  * The PDFs are made for print: fonts embedded, no transparency (the photo's fades
@@ -30,13 +30,16 @@ const POSTER = {
   bleed: 0.125, // used by the -bleed PDF only
 
   colors: {
-    green: "#163a2c",
     black: "#000000",
     pink: "#f9d8e3",
   },
 
-  greenBorder: 0.72, // solid green band around the edge (trim size; bleed adds to it)
-  pinkLine: { inset: 0.95, weight: 2.5 }, // inset to the line's center (in), weight (pt)
+  // Double pink frame: a heavier outer line and a fine inner one. Insets are from the
+  // trim edge to each line's center (in); weights in pt. The photo stops at the inner line.
+  frame: {
+    outer: { inset: 0.6, weight: 4 },
+    inner: { inset: 0.85, weight: 1.25 },
+  },
 
   fonts: {
     script: "public/fonts/GreatVibes-Regular.ttf",
@@ -52,7 +55,7 @@ const POSTER = {
     { text: "12 · 12 · 26", font: "italic", size: 60, baseline: 8.2 },
     { text: "Here’s to today, tomorrow,", font: "script", size: 104, baseline: 23.4 },
     { text: "and every wrinkle in between.", font: "script", size: 104, baseline: 25.1 },
-    { text: "scan to view the program", font: "italic", size: 75, baseline: 32.65 },
+    { text: "Scan to view the program.", font: "italic", size: 75, baseline: 32.65 },
     { text: "#SexiWedding", font: "italic", size: 58, baseline: 33.85 },
   ],
 
@@ -92,21 +95,13 @@ const PT = 72;
 const p = POSTER;
 const inch = (value) => value * PT;
 
-// The black panel inside the green border, in trim coordinates.
-const panel = {
-  x: inch(p.greenBorder),
-  y: inch(p.greenBorder),
-  w: inch(p.width - 2 * p.greenBorder),
-  h: inch(p.height - 2 * p.greenBorder),
-};
-
 // Photo: crop, resample to print resolution, and fade top and bottom to pure black
-// in the pixels themselves (the panel is pure black, so the seams disappear).
+// in the pixels themselves (the page is pure black, so the seams disappear).
 async function preparePhoto() {
   const source = sharp(path.join(here, p.photo.file));
   const meta = await source.metadata();
   const cropHeight = meta.height - p.photo.cropTop;
-  const widthIn = p.width - 2 * p.pinkLine.inset;
+  const widthIn = p.width - 2 * p.frame.inner.inset;
   const width = Math.round(widthIn * p.photo.ppi);
   const height = Math.round((width * cropHeight) / meta.width);
   const { data, info } = await source
@@ -156,21 +151,23 @@ async function preparePhoto() {
 }
 
 function drawPoster(doc, photo) {
-  // Photo, full panel width.
+  // Photo, the full width inside the inner frame line, cut off at that line's center
+  // (the line, drawn next, covers the edge).
+  const frameX = inch(p.frame.inner.inset);
+  const frameW = inch(p.width - 2 * p.frame.inner.inset);
   doc.save();
-  // Cut off at the pink line's center; the line, drawn next, covers the edge.
-  const frameX = inch(p.pinkLine.inset);
-  const frameW = inch(p.width - 2 * p.pinkLine.inset);
-  doc.rect(frameX, frameX, frameW, inch(p.height - 2 * p.pinkLine.inset)).clip();
+  doc.rect(frameX, frameX, frameW, inch(p.height - 2 * p.frame.inner.inset)).clip();
   doc.image(photo.jpeg, frameX, inch(p.photo.top), { width: frameW });
   doc.restore();
 
-  // Thin pink frame line, over the photo like the mockup.
-  const lineInset = inch(p.pinkLine.inset);
-  doc
-    .rect(lineInset, lineInset, inch(p.width) - 2 * lineInset, inch(p.height) - 2 * lineInset)
-    .lineWidth(p.pinkLine.weight)
-    .stroke(p.colors.pink);
+  // Double pink frame.
+  for (const line of [p.frame.outer, p.frame.inner]) {
+    const inset = inch(line.inset);
+    doc
+      .rect(inset, inset, inch(p.width) - 2 * inset, inch(p.height) - 2 * inset)
+      .lineWidth(line.weight)
+      .stroke(p.colors.pink);
+  }
 
   // Text.
   doc.fillColor(p.colors.pink);
@@ -227,10 +224,9 @@ function writePdf(file, bleed, photo) {
     doc.page.dictionary.data.BleedBox = [0, 0, pageW, pageH];
   }
 
-  // Green edge (including any bleed), black panel, then the poster in trim coordinates.
-  doc.rect(0, 0, pageW, pageH).fill(p.colors.green);
+  // Black to the edge (including any bleed), then the poster in trim coordinates.
+  doc.rect(0, 0, pageW, pageH).fill(p.colors.black);
   doc.translate(inch(bleed), inch(bleed));
-  doc.rect(panel.x, panel.y, panel.w, panel.h).fill(p.colors.black);
   drawPoster(doc, photo);
 
   const output = path.join(here, file);
