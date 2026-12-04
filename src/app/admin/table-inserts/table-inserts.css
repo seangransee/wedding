@@ -141,8 +141,12 @@ button.table-insert-photo:focus-visible .table-insert-recrop {
   }
 }
 
+/* Lifted 8px off the bottom padding (PLACE.bottom in table-insert-pdf.ts matches) without moving the photo,
+   which space-between places from the line's layout box. */
 .table-insert-place {
   align-items: center;
+  position: relative;
+  top: -8px;
   display: flex;
   font-size: 30px;
   font-style: italic;
