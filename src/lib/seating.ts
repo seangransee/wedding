@@ -192,7 +192,14 @@ export type SeatingSeat = {
 export type SeatingVersion = {
   id: string;
   name: string;
+  /** The version exports, the table number cards and the seating chart's default tab use (at most one). */
+  canonical: boolean;
 };
+
+/** The canonical version, or the oldest when none is marked (versions come oldest first). */
+export function canonicalSeatingVersion<T extends SeatingVersion>(versions: readonly T[]): T | undefined {
+  return versions.find((version) => version.canonical) ?? versions[0];
+}
 
 export const SEATING_VERSION_NAME_MAX = 40;
 

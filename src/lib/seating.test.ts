@@ -25,6 +25,7 @@ import {
   type SeatingParty,
   type SeatingTable,
   nextVersionName,
+  canonicalSeatingVersion,
   normalizeVersionName,
   isUuid,
 } from "./seating.ts";
@@ -468,12 +469,19 @@ test("seats long tables along their long sides and square tables on all four", (
 });
 
 test("nextVersionName counts past existing versions and numbered names", () => {
-  const version = (name: string) => ({ id: name, name });
+  const version = (name: string) => ({ id: name, name, canonical: false });
   assert.equal(nextVersionName([version("Version 1")]), "Version 2");
   assert.equal(nextVersionName([version("Version 1"), version("Plan B")]), "Version 3");
   assert.equal(nextVersionName([version("Version 7"), version("Plan B")]), "Version 8");
   assert.equal(normalizeVersionName("  Plan   B  "), "Plan B");
   assert.equal(normalizeVersionName("x".repeat(60)).length, 40);
+});
+
+test("the canonical version is the marked one, else the oldest", () => {
+  const version = (name: string, canonical = false) => ({ id: name, name, canonical });
+  assert.equal(canonicalSeatingVersion([version("A"), version("B", true), version("C")])?.name, "B");
+  assert.equal(canonicalSeatingVersion([version("A"), version("B")])?.name, "A");
+  assert.equal(canonicalSeatingVersion([]), undefined);
 });
 
 test("accepts the md5-derived ids that copied floor plan versions use", () => {

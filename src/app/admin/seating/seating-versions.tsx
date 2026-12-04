@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { CopyPlus, Layers, Loader2, Pencil, Trash2 } from "lucide-react";
+import { CopyPlus, Layers, Loader2, Pencil, Star, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SEATING_VERSION_NAME_MAX, type SeatingVersion } from "@/lib/seating";
 import { Sheet } from "./seating-sheet";
@@ -9,7 +9,8 @@ import { Sheet } from "./seating-sheet";
 /**
  * Tabs for the saved floor plan versions. Tapping the active tab (or its
  * pencil) opens its rename/delete sheet; "New version" copies the version on
- * screen. Switching waits until every change has saved (`locked`).
+ * screen. Switching waits until every change has saved (`locked`). A star marks
+ * the canonical version, the one exports and the table number cards use.
  */
 export function SeatingVersionTabs({
   activeId,
@@ -45,8 +46,9 @@ export function SeatingVersionTabs({
         role="tablist"
         aria-label="Floor plan versions"
       >
-        {versions.map((version, index) => {
+        {versions.map((version) => {
           const active = version.id === activeId;
+          const use = version.canonical ? " (canonical: used for exports and table numbers)" : "";
 
           return (
             <button
@@ -63,12 +65,11 @@ export function SeatingVersionTabs({
                   : "border-transparent text-[#8f2448] hover:bg-[#fde3ee] disabled:cursor-wait disabled:opacity-60 disabled:hover:bg-transparent",
               )}
               onClick={() => (active ? onEdit() : onSelect(version.id))}
-              title={
-                active
-                  ? `Rename or delete ${version.name}${index === 0 ? " (used for the attendee export)" : ""}`
-                  : (waitTitle ?? `Show ${version.name}${index === 0 ? " (used for the attendee export)" : ""}`)
-              }
+              title={active ? `Rename or delete ${version.name}${use}` : (waitTitle ?? `Show ${version.name}${use}`)}
             >
+              {version.canonical ? (
+                <Star size={13} aria-label="Canonical" className="shrink-0 fill-[#be185d] text-[#be185d]" />
+              ) : null}
               <span className="truncate">{version.name}</span>
               {active ? (
                 <Pencil size={13} aria-hidden="true" className="shrink-0 opacity-60 group-hover:opacity-100" />
@@ -98,16 +99,16 @@ export function SeatingVersionTabs({
 }
 
 export function VersionDialog({
-  isFirst,
   onClose,
   onDelete,
+  onMakeCanonical,
   onRename,
   version,
   versionCount,
 }: {
-  isFirst: boolean;
   onClose: () => void;
   onDelete: () => void;
+  onMakeCanonical: () => void;
   onRename: (name: string) => void;
   version: SeatingVersion;
   versionCount: number;
@@ -135,7 +136,7 @@ export function VersionDialog({
       description={
         <span>
           Each version has its own tables, labels, areas and seating. Guests and RSVPs are shared.
-          {isFirst ? " The first version is the one the attendee export uses." : ""}
+
         </span>
       }
       onClose={close}
@@ -169,9 +170,35 @@ export function VersionDialog({
         </button>
       </form>
 
+      <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-[#f3cddb] bg-white/70 px-4 py-3">
+        <Star
+          size={18}
+          aria-hidden="true"
+          className={clsx("shrink-0", version.canonical ? "fill-[#be185d] text-[#be185d]" : "text-[#d3a6bb]")}
+        />
+        <p className="min-w-0 flex-1 text-sm text-[#4a1027]">
+          {version.canonical
+            ? "Canonical version: the attendee export, the table numbers page and this page's default tab use it."
+            : "Not canonical. The attendee export, the table numbers page and this page's default tab use the starred version."}
+        </p>
+        {version.canonical ? null : (
+          <button
+            type="button"
+            className="min-h-10 rounded-full border border-[#be185d] bg-white px-4 text-sm font-semibold text-[#9f1d52] transition hover:bg-[#fff1f7]"
+            onClick={onMakeCanonical}
+          >
+            Make canonical
+          </button>
+        )}
+      </div>
+
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#f3cddb] pt-4">
         {versionCount < 2 ? (
           <p className="text-sm text-[#8f5070]">This is the only version, so it can&apos;t be deleted.</p>
+        ) : version.canonical ? (
+          <p className="text-sm text-[#8f5070]">
+            The canonical version can&apos;t be deleted. Make another version canonical first.
+          </p>
         ) : confirmingDelete ? (
           <span className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold text-[#991b1b]">

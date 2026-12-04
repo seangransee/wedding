@@ -5,6 +5,7 @@ import { CONFIRMED_ATTENDEES_SQL, type ConfirmedAttendee } from "./attendee-expo
 import type { MailingAddress } from "./mailing-address";
 import type { TableInsertCrop } from "./table-inserts";
 import {
+  canonicalSeatingVersion,
   defaultTableSize,
   type SeatingArea,
   type SeatingAttendee,
@@ -1426,19 +1427,19 @@ type SeatingVersionRow = SeatingVersion & {
 /** Every saved floor plan version, oldest (the first tab) first. */
 export async function listSeatingVersions() {
   return sql().query<SeatingVersionRow>(
-    `SELECT id::text AS id, name, room_width, room_height, table_capacity
+    `SELECT id::text AS id, name, canonical, room_width, room_height, table_capacity
      FROM wedding_seating_versions
      ORDER BY created_at ASC, id ASC`,
   );
 }
 
 /**
- * Loads one floor plan version (the first one when versionId is missing or no
- * longer exists). Guests and RSVPs are shared by every version.
+ * Loads one floor plan version (the canonical one when versionId is missing or
+ * no longer exists). Guests and RSVPs are shared by every version.
  */
 export async function getSeatingChart(requestedVersionId?: string | null): Promise<SeatingChartData> {
   const versionRows = await listSeatingVersions();
-  const layout = versionRows.find((row) => row.id === requestedVersionId) ?? versionRows[0];
+  const layout = versionRows.find((row) => row.id === requestedVersionId) ?? canonicalSeatingVersion(versionRows);
 
   if (!layout) {
     throw new Error("There are no seating chart versions. Run npm run db:migrate.");
@@ -1531,7 +1532,7 @@ export async function getSeatingChart(requestedVersionId?: string | null): Promi
 
   return {
     versionId,
-    versions: versionRows.map(({ id, name }) => ({ id, name })),
+    versions: versionRows.map(({ id, name, canonical }) => ({ id, name, canonical })),
     room: { width: layout.room_width, height: layout.room_height },
     tableCapacity: layout.table_capacity,
     labels,
@@ -2240,12 +2241,13 @@ export async function renameSeatingVersion(versionId: string, name: string) {
   return rows.length > 0;
 }
 
-/** Deletes a version and everything in it, unless it is the only one left. */
+/** Deletes a version and everything in it, unless it is canonical or the only one left. */
 export async function deleteSeatingVersionById(versionId: string) {
   const rows = await sql().query<{ deleted: boolean }>(
     `WITH deleted AS (
        DELETE FROM wedding_seating_versions
        WHERE id = $1::uuid
+         AND NOT canonical
          AND EXISTS (SELECT 1 FROM wedding_seating_versions other WHERE other.id <> $1::uuid)
        RETURNING id
      )
@@ -2278,4 +2280,23 @@ export async function saveTableInsertCrop(photo: string, crop: TableInsertCrop) 
          updated_at = now()`,
     [photo, crop.x, crop.y, crop.size],
   );
+}
+
+/** Makes one version the canonical one (exports, table number cards, the seating chart's default tab). */
+export async function setCanonicalSeatingVersion(versionId: string) {
+  const results = await sql().transaction([
+    {
+      text: `UPDATE wedding_seating_versions SET canonical = false, updated_at = now()
+       WHERE canonical AND id <> $1::uuid
+         AND EXISTS (SELECT 1 FROM wedding_seating_versions WHERE id = $1::uuid)`,
+      values: [versionId],
+    },
+    {
+      text: `UPDATE wedding_seating_versions SET canonical = true, updated_at = now()
+       WHERE id = $1::uuid
+       RETURNING id`,
+      values: [versionId],
+    },
+  ]);
+  return (results[1]?.length ?? 0) > 0;
 }

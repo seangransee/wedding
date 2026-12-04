@@ -17,6 +17,7 @@ import {
   duplicateSeatingVersion,
   getSeatingChart,
   renameSeatingVersion,
+  setCanonicalSeatingVersion,
   replaceSeatingTableSeats,
   setSeatingAssignment,
   setSeatingPersonAssignment,
@@ -132,6 +133,18 @@ export async function renameSeatingChartVersion(versionId: string, name: string)
   return saved ? ok("Version renamed.") : fail(MISSING_VERSION);
 }
 
+export async function makeSeatingChartVersionCanonical(versionId: string): Promise<SeatingActionResult> {
+  await requireAdmin();
+
+  if (!isUuid(versionId)) {
+    return fail("That version was invalid.");
+  }
+
+  const saved = await setCanonicalSeatingVersion(versionId);
+
+  return saved ? ok("Canonical version changed.") : fail(MISSING_VERSION);
+}
+
 export async function deleteSeatingChartVersion(versionId: string): Promise<SeatingActionResult> {
   await requireAdmin();
 
@@ -141,7 +154,9 @@ export async function deleteSeatingChartVersion(versionId: string): Promise<Seat
 
   const deleted = await deleteSeatingVersionById(versionId);
 
-  return deleted ? ok("Version deleted.") : fail("The last remaining version can't be deleted.");
+  return deleted
+    ? ok("Version deleted.")
+    : fail("The canonical version and the last remaining version can't be deleted.");
 }
 
 /** Seats a whole party (joining it back together if it was split), or unseats it. */

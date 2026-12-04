@@ -6,19 +6,18 @@ import { loadTableInserts } from "../load-table-inserts";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// GET /admin/table-inserts/pdf?format=5x7|letter&v=<seating version id>
+// GET /admin/table-inserts/pdf?format=5x7|letter (the canonical seating chart version's tables)
 export async function GET(request: Request) {
   const headers = { "Cache-Control": "private, no-store" };
   if ((await cookies()).get(ADMIN_COOKIE_NAME)?.value !== ADMIN_PASSWORD) {
     return new Response("Admin login required.", { status: 401, headers });
   }
-  const params = new URL(request.url).searchParams;
-  const format = params.get("format");
+  const format = new URL(request.url).searchParams.get("format");
   if (format !== "5x7" && format !== "letter") {
     return new Response("Choose 5x7 or letter.", { status: 400, headers });
   }
   try {
-    const { inserts } = await loadTableInserts(params.get("v"));
+    const { inserts } = await loadTableInserts();
     const pdf = await makeTableInsertPdf(inserts, format);
     return new Response(new Uint8Array(pdf), { headers: {
       ...headers,

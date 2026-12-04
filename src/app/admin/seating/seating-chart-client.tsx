@@ -97,6 +97,7 @@ import {
   updateSeatingArea,
   type SeatingActionResult,
   deleteSeatingChartVersion,
+  makeSeatingChartVersionCanonical,
   duplicateSeatingChartVersion,
   renameSeatingChartVersion,
 } from "./actions";
@@ -439,6 +440,11 @@ export function SeatingChartClient({
     },
     [enqueueSave, versionId],
   );
+
+  const makeVersionCanonical = useCallback(() => {
+    setVersions((current) => current.map((version) => ({ ...version, canonical: version.id === versionId })));
+    enqueueSave({ key: "version-canonical", run: () => makeSeatingChartVersionCanonical(versionId) });
+  }, [enqueueSave, versionId]);
 
   const deleteVersion = useCallback(async () => {
     const index = versions.findIndex((version) => version.id === versionId);
@@ -1634,11 +1640,11 @@ export function SeatingChartClient({
 
       {dialog?.type === "version" ? (
         <VersionDialog
-          isFirst={versions[0]?.id === versionId}
           onClose={() => setDialog(null)}
           onDelete={() => void deleteVersion()}
+          onMakeCanonical={makeVersionCanonical}
           onRename={renameVersion}
-          version={versions.find((version) => version.id === versionId) ?? { id: versionId, name: "" }}
+          version={versions.find((version) => version.id === versionId) ?? { id: versionId, name: "", canonical: false }}
           versionCount={versions.length}
         />
       ) : null}

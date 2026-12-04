@@ -22,15 +22,15 @@ const PRIMARY_BUTTON = `${BUTTON_SHAPE} border-[#be185d] bg-[#be185d] text-white
 export function TableInsertsClient({
   inserts: initialInserts,
   versionId,
-  versions,
+  versionName,
 }: {
   inserts: TableInsert[];
   versionId: string;
-  versions: { id: string; name: string }[];
+  versionName: string;
 }) {
   const [inserts, setInserts] = useState(initialInserts);
   const [editing, setEditing] = useState<TableInsert | null>(null);
-  const pdf = (format: "5x7" | "letter") => `/admin/table-inserts/pdf?format=${format}&v=${versionId}`;
+  const pdf = (format: "5x7" | "letter") => `/admin/table-inserts/pdf?format=${format}`;
 
   function cropSaved(file: string, crop: TableInsertCrop) {
     setInserts((current) => current.map((insert) =>
@@ -47,29 +47,11 @@ export function TableInsertsClient({
         <div>
           <h1 className="text-4xl font-semibold text-[#8f2448]">Table numbers</h1>
           <p className="mt-1 max-w-2xl text-sm text-[#4a1027]/75">
-            5 × 7 in cards for the tables, from each table&apos;s number and name in the seating chart. Tap a photo to
-            re-crop it. Cities get their photo and flag from <code>src/lib/table-inserts.ts</code>; a table without
+            5 × 7 in cards for the tables, from each table&apos;s number and name in the canonical seating chart
+            version, <strong className="font-semibold">{versionName}</strong>. Tap a photo to re-crop it. Cities get their photo and flag from <code>src/lib/table-inserts.ts</code>; a table without
             one gets a gray box.
           </p>
         </div>
-        {versions.length > 1 ? (
-          <nav className="flex flex-wrap gap-1.5" aria-label="Seating chart version">
-            {versions.map((version) => (
-              <Link
-                key={version.id}
-                href={`/admin/table-inserts?v=${version.id}`}
-                aria-current={version.id === versionId ? "page" : undefined}
-                className={`rounded-full border px-3 py-1 text-sm font-semibold transition ${
-                  version.id === versionId
-                    ? "border-[#be185d] bg-[#be185d] text-white"
-                    : "border-[#df7fa3] bg-white text-[#7a1239] hover:bg-[#fff1f7]"
-                }`}
-              >
-                {version.name}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
         <div className="flex flex-wrap gap-2">
           <a href={pdf("5x7")} className={PRIMARY_BUTTON} download>
             Download 5 × 7 PDF

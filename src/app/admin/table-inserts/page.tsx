@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE_NAME, ADMIN_PASSWORD } from "@/lib/cookies";
-import { isUuid } from "@/lib/seating";
 import { AdminLoginForm } from "../admin-client";
 import { loadTableInserts } from "./load-table-inserts";
 import { TableInsertsClient } from "./table-inserts-client";
@@ -13,11 +12,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function TableInsertsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ v?: string | string[] }>;
-}) {
+export default async function TableInsertsPage() {
   const isAdmin = (await cookies()).get(ADMIN_COOKIE_NAME)?.value === ADMIN_PASSWORD;
 
   if (!isAdmin) {
@@ -42,7 +37,5 @@ export default async function TableInsertsPage({
     );
   }
 
-  const { v } = await searchParams;
-  const data = await loadTableInserts(typeof v === "string" && isUuid(v) ? v : null);
-  return <TableInsertsClient key={data.versionId} {...data} />;
+  return <TableInsertsClient {...await loadTableInserts()} />;
 }
