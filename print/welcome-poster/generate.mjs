@@ -58,7 +58,7 @@ const POSTER = {
 
   photo: {
     file: "hands.jpg",
-    // Spans the black panel inside the green border, so the arms run off both sides.
+    // Fills the width inside the thin pink frame line, so the arms run off both sides there.
     cropTop: 0, // source pixels cut off the top (out-of-focus shoulders)
     top: 7.0, // where the (cropped) photo's top edge sits
     fadeTop: 4.0, // height of the fade from black at the photo's top edge
@@ -106,7 +106,7 @@ async function preparePhoto() {
   const source = sharp(path.join(here, p.photo.file));
   const meta = await source.metadata();
   const cropHeight = meta.height - p.photo.cropTop;
-  const widthIn = p.width - 2 * p.greenBorder;
+  const widthIn = p.width - 2 * p.pinkLine.inset;
   const width = Math.round(widthIn * p.photo.ppi);
   const height = Math.round((width * cropHeight) / meta.width);
   const { data, info } = await source
@@ -158,8 +158,11 @@ async function preparePhoto() {
 function drawPoster(doc, photo) {
   // Photo, full panel width.
   doc.save();
-  doc.rect(panel.x, panel.y, panel.w, panel.h).clip();
-  doc.image(photo.jpeg, panel.x, inch(p.photo.top), { width: panel.w });
+  // Cut off at the pink line's center; the line, drawn next, covers the edge.
+  const frameX = inch(p.pinkLine.inset);
+  const frameW = inch(p.width - 2 * p.pinkLine.inset);
+  doc.rect(frameX, frameX, frameW, inch(p.height - 2 * p.pinkLine.inset)).clip();
+  doc.image(photo.jpeg, frameX, inch(p.photo.top), { width: frameW });
   doc.restore();
 
   // Thin pink frame line, over the photo like the mockup.
