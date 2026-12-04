@@ -48,8 +48,8 @@ const POSTER = {
   text: [
     { text: "Welcome", font: "script", size: 185, baseline: 4.35 },
     { text: "to the wedding of", font: "italic", size: 52, baseline: 5.55 },
-    { text: "Sean & Lexi", font: "italic", size: 104, baseline: 7.05 },
-    { text: "12 · 12 · 26", font: "italic", size: 60, baseline: 8.0 },
+    { text: "Sean & Lexi", font: "italic", size: 122, baseline: 7.2 },
+    { text: "12 · 12 · 26", font: "italic", size: 60, baseline: 8.2 },
     { text: "Here’s to today, tomorrow,", font: "script", size: 104, baseline: 23.4 },
     { text: "and every wrinkle in between.", font: "script", size: 104, baseline: 25.1 },
     { text: "scan to view the program", font: "italic", size: 75, baseline: 32.65 },
