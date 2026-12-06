@@ -143,7 +143,6 @@ type MobileView = "list" | "plan";
 const STATUS_RANK = { yes: 0, deciding: 1, none: 2, no: 3 } as const;
 /** Collision priority (lower wins): buckets draw above tables, then the Not seated list, then the floor. */
 const DROP_PRIORITY = { bucket: 0, table: 1, unseated: 2, "label-list": 2, room: 3 } as const;
-const REFRESH_INTERVAL_MS = 30_000;
 const STALE_INITIAL_DATA_MS = 15_000;
 
 function isMobileView(value: unknown): value is MobileView {
@@ -384,12 +383,11 @@ export function SeatingChartClient({
       }
     }
 
-    const interval = window.setInterval(refreshWhenVisible, REFRESH_INTERVAL_MS);
+    // No timer: polling kept the Neon database awake (and billing compute) for as long as the tab stayed open.
     document.addEventListener("visibilitychange", refreshWhenVisible);
     window.addEventListener("focus", refreshWhenVisible);
 
     return () => {
-      window.clearInterval(interval);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
       window.removeEventListener("focus", refreshWhenVisible);
     };
