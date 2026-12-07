@@ -732,6 +732,32 @@ html:has(.program-unplugged[open]) {
   }
 }
 
+/* Phones on their side: one compact row, the note beside the button, clear of the home indicator. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .program-page {
+    --program-photos-space: 4rem;
+  }
+
+  .program-photos {
+    align-items: center;
+    display: flex;
+    gap: 1.25rem;
+    justify-content: center;
+    padding-bottom: max(1.1rem, env(safe-area-inset-bottom));
+    padding-top: 0.6rem;
+  }
+
+  .program-photos-button {
+    width: auto;
+  }
+
+  .program-photos-note {
+    margin: 0;
+    max-width: 17rem;
+    text-align: left;
+  }
+}
+
 .program-page-admin {
   padding-bottom: calc(9.5rem + env(safe-area-inset-bottom));
 }
