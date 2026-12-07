@@ -75,7 +75,11 @@ A cava toast to begin, with wine poured at the table.
 
 #### Dessert
 
-- Wedding Cake & Coffee — Cake by Bittersweet Pastry Shop
+- Pinkberry Cake — Vanilla crème brûlée custard, strawberry preserves
+- Fudge Cake — Dark chocolate mousse, raspberry preserves
+- Coffee
+
+Wedding cakes by Bittersweet Pastry Shop. They contain no nuts, but the bakery is not nut free, and they are not gluten free.
 
 ### Rod Tuffcurls & The Bench Press
 8:30 pm
