@@ -89,6 +89,17 @@ export function ProgramDetails({ details }: { details: ProgramDetail[] }) {
             decoding="async"
           />
         );
+      case "link":
+        return (
+          <p key={index} className="program-detail-link">
+            <a href={detail.href}>
+              {detail.label}
+              <span aria-hidden="true" className="program-detail-link-arrow">
+                →
+              </span>
+            </a>
+          </p>
+        );
       case "heading":
         return (
           <h4 key={index} className="program-detail-heading">

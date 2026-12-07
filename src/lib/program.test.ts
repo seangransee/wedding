@@ -193,6 +193,9 @@ test("parseProgram builds headings, merged role lists and notices", () => {
     columns.details.map((detail) => (detail.type === "list" ? detail.caption : null)),
     ["Left", "Right"],
   );
+  assert.deepEqual(parseProgram("### C\n5:00 pm\n\n[Meet the wedding party](/#wedding-party)\n")[0].details, [
+    { type: "link", label: "Meet the wedding party", href: "/#wedding-party" },
+  ]);
   // Without a wedding party to fill it, the directive drops out.
   assert.deepEqual(parseProgram("### C\n5:00 pm\n\n{wedding-party}\n")[0].details, []);
   assert.deepEqual(parseProgramNotice("## Unplugged\n\nPhones away.\n"), { title: "Unplugged", body: ["Phones away."] });

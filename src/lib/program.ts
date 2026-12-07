@@ -25,6 +25,7 @@ export type ProgramDetail =
   | { type: "text"; text: string }
   | { type: "image"; src: string; alt: string }
   | { type: "heading"; text: string }
+  | { type: "link"; label: string; href: string }
   | { type: "list"; style: "roles" | "names"; items: ProgramListItem[]; caption?: string }
   | ({ type: "notice" } & ProgramNotice);
 
@@ -34,6 +35,7 @@ export type ProgramContent = {
 };
 
 const IMAGE_PATTERN = /^!\[([^\]]*)\]\(\s*(\S+?)\s*\)$/;
+const LINK_PATTERN = /^\[([^\]]+)\]\(\s*(\S+?)\s*\)$/;
 const MARKER_TOKEN = /\s*\{(?:paw|veg)\}\s*/g;
 
 /** The wedding day in Chicago, and when the evening ends (midnight). */
@@ -125,6 +127,8 @@ function parseDetail(paragraph: string, content: ProgramContent): ProgramDetail 
   }
   const heading = /^####\s+(.+)$/.exec(text);
   if (heading) return { type: "heading", text: heading[1].trim() };
+  const link = LINK_PATTERN.exec(text);
+  if (link) return { type: "link", label: link[1].trim(), href: link[2] };
   const image = IMAGE_PATTERN.exec(text);
   return image ? { type: "image", alt: image[1], src: image[2] } : { type: "text", text };
 }
@@ -132,7 +136,7 @@ function parseDetail(paragraph: string, content: ProgramContent): ProgramDetail 
 /**
  * Each `###` heading is an event title. The first line under it is its time ("5:00 pm") and any lines directly
  * below the time are its subtitle. After a blank line, each paragraph is part of the event's expandable details:
- * text; an image written as `![Description](/path/to/image.webp)`; a `####` subheading; a `-` list of
+ * text; an image written as `![Description](/path/to/image.webp)`; a link on its own line as `[Label](/path)`; a `####` subheading; a `-` list of
  * "Role: Name" lines (shown as role over name) or "Name — note" lines (note under the name), optionally under a
  * one-line caption (two captioned lists in a row become side-by-side columns), where `{paw}` adds a
  * small paw print and `{veg}` a vegetarian mark; a `>` quote, its first line a title, for a framed note; or `{wedding-party}` for the wedding party's

@@ -415,6 +415,41 @@ button.program-row:focus-visible {
   line-height: 1.3;
 }
 
+/* A quiet link under a list (the wedding party's bios on the main site): pink italic over a hairline. */
+.program-detail-link {
+  margin: -0.15rem 0 0;
+  text-align: center;
+}
+
+.program-detail-link a {
+  align-items: baseline;
+  border-bottom: 1px solid color-mix(in srgb, var(--program-accent) 40%, transparent);
+  color: var(--program-accent);
+  display: inline-flex;
+  font-size: 1.0625rem;
+  font-style: italic;
+  gap: 0.4rem;
+  line-height: 1.3;
+  padding: 0.35rem 0.1rem 0.15rem;
+  text-decoration: none;
+  transition: border-color 150ms ease;
+}
+
+.program-detail-link a:hover,
+.program-detail-link a:focus-visible {
+  border-bottom-color: var(--program-accent);
+}
+
+.program-detail-link-arrow {
+  font-style: normal;
+  font-size: 0.9em;
+  transition: transform 150ms ease;
+}
+
+.program-detail-link a:hover .program-detail-link-arrow {
+  transform: translateX(2px);
+}
+
 /* Name over a small italic note (readings, those remembered). */
 .program-names-list {
   display: grid;
