@@ -10,6 +10,7 @@ import {
   parseProgramNotice,
   parseProgramTime,
   parseProgramLink,
+  programLinkDue,
   programMinutes,
   programPhotosDue,
   programMomentAt,
@@ -72,6 +73,16 @@ test("the photo album bar shows from 5:30 pm on the wedding day, and ever after"
   assert.equal(programPhotosDue(programMomentAt(25 * 60).getTime()), true);
   assert.equal(programPhotosDue(new Date("2026-12-01T00:00:00Z").getTime()), false);
   assert.equal(programPhotosDue(new Date("2027-01-01T00:00:00Z").getTime()), true);
+});
+
+test("the View the program link shows from 4:50 pm until midnight on the wedding day", () => {
+  assert.equal(programLinkDue(programMomentAt(16 * 60 + 49).getTime()), false);
+  assert.equal(programLinkDue(programMomentAt(16 * 60 + 50).getTime()), true);
+  assert.equal(programLinkDue(programMomentAt(23 * 60 + 59).getTime()), true);
+  assert.equal(programLinkDue(programMomentAt(24 * 60).getTime()), false);
+  assert.equal(programLinkDue(new Date("2026-12-12T22:50:00Z").getTime()), true);
+  assert.equal(programLinkDue(new Date("2026-12-01T00:00:00Z").getTime()), false);
+  assert.equal(programLinkDue(new Date("2027-01-01T00:00:00Z").getTime()), false);
 });
 
 test("content/program.md parses in time order", () => {
