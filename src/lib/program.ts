@@ -223,8 +223,8 @@ export function autoOpenProgramIndex(items: ProgramItem[], now: Date): number {
   return items[current + 1]?.details.length ? current + 1 : -1;
 }
 
-/** The "View the program" link tops the public/invitation pages from 4:50 pm until midnight on the wedding day. */
-export const PROGRAM_LINK_FROM_MINUTES = 16 * 60 + 50;
+/** The "View the program" link tops the public/invitation pages from 4:45 pm until midnight on the wedding day. */
+export const PROGRAM_LINK_FROM_MINUTES = 16 * 60 + 45;
 export const PROGRAM_LINK_UNTIL_MINUTES = 24 * 60;
 
 export function programLinkDue(now: number): boolean {

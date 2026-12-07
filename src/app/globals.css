@@ -536,7 +536,7 @@ body {
   gap: 0.3rem;
 }
 
-/* From 4:50 pm until midnight on the wedding day: a card over the nav links in the program's own look (ivory paper,
+/* From 4:45 pm until midnight on the wedding day: a card over the nav links in the program's own look (ivory paper,
    forest-green ink, a double hot-pink frame, Cormorant caps and italics, the Blackstone sketch). */
 :root {
   /* The program button's height plus its gap to the nav links. */
@@ -1017,7 +1017,7 @@ body {
   }
 }
 
-/* From 4:50 pm until midnight on the wedding day the nav carries the program button: push the framing down by its height. */
+/* From 4:45 pm until midnight on the wedding day the nav carries the program button: push the framing down by its height. */
 .guest-invitation-page:has([data-schedule-first="true"]):has(.guest-program-button) {
   --hero-nav-bottom: calc(8.5rem + var(--guest-program-button-space));
 }
