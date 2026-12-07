@@ -1,4 +1,4 @@
-import { programMetadata, programViewport, readProgram, readUnpluggedNotice } from "../program/read-program";
+import { programMetadata, programViewport, readPhotosLink, readProgram, readUnpluggedNotice } from "../program/read-program";
 import { ProgramAdminClient } from "./program-admin-client";
 import "../program/program.css";
 
@@ -7,5 +7,5 @@ export const metadata = { ...programMetadata, title: "Program preview · Sean & 
 export const viewport = programViewport;
 
 export default function ProgramAdminPage() {
-  return <ProgramAdminClient items={readProgram()} notice={readUnpluggedNotice()} />;
+  return <ProgramAdminClient items={readProgram()} notice={readUnpluggedNotice()} photos={readPhotosLink()} />;
 }

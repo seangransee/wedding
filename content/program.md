@@ -51,9 +51,6 @@ Lexi's Loved Ones
 - Caprese Skewers {veg} — Mozzarella, grape tomatoes, basil
 - Shrimp & Avocado Ceviche Spoons — Spicy lime
 
-[Share your photos][photos]
-Add them to our shared album tonight, or any time after the wedding.
-
 ### Dinner
 6:30 pm
 
@@ -73,17 +70,11 @@ A cava toast to begin, with wine poured at the table.
 
 - Wedding Cake & Coffee — Cake by Bittersweet Pastry Shop
 
-[Share your photos][photos]
-Add them to our shared album tonight, or any time after the wedding.
-
 ### Rod Tuffcurls & The Bench Press
 8:30 pm
 First set
 
 ![Rod Tuffcurls & The Bench Press](/program/rod-tuffcurls-set-1.webp)
-
-[Share your photos][photos]
-Add them to our shared album tonight, or any time after the wedding.
 
 ### Intermission & Tacos
 10:00 pm
@@ -93,16 +84,8 @@ Add them to our shared album tonight, or any time after the wedding.
 - Slow-Roasted Pork Shoulder — Corn & flour tortillas
 - All the Fixings — Cilantro crema, avocado, queso fresco, roasted bell peppers & onions, salsa, lime
 
-[Share your photos][photos]
-Add them to our shared album tonight, or any time after the wedding.
-
 ### Rod Tuffcurls & The Bench Press
 10:30 pm
 Second set
 
 ![Rod Tuffcurls & The Bench Press](/program/rod-tuffcurls-set-2.webp)
-
-[Share your photos][photos]
-Add them to our shared album tonight, or any time after the wedding.
-
-[photos]: https://photos.app.goo.gl/qe7tCbt8rop6myiy5

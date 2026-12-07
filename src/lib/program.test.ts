@@ -9,7 +9,9 @@ import {
   parseProgramListItem,
   parseProgramNotice,
   parseProgramTime,
+  parseProgramLink,
   programMinutes,
+  programPhotosDue,
   programMomentAt,
   unpluggedNoticeDue,
   weddingPartyRoles,
@@ -54,23 +56,22 @@ and cake.
   assert.throws(() => parseProgram("### Oops\nNo time here"));
 });
 
-test("parseProgram reads link buttons, inline or by reference, with a note", () => {
-  const [item] = parseProgram(`### Dinner
-6:30 pm
+test("parseProgramLink reads the link and its note", () => {
+  assert.deepEqual(parseProgramLink("[Share your photos](https://example.com/album)\n\nAdd them\nany time."), {
+    label: "Share your photos",
+    href: "https://example.com/album",
+    note: "Add them any time.",
+  });
+  assert.deepEqual(parseProgramLink(readFileSync("content/program-photos.md", "utf8")).label, "Share your photos");
+  assert.throws(() => parseProgramLink("Share your photos"));
+});
 
-[Share your photos][Photos]
-Add them to our album,
-any time.
-
-[Menu](https://example.com/menu)
-
-[photos]: https://example.com/album
-`);
-  assert.deepEqual(item.details, [
-    { type: "link", href: "https://example.com/album", label: "Share your photos", note: "Add them to our album, any time." },
-    { type: "link", href: "https://example.com/menu", label: "Menu", note: "" },
-  ]);
-  assert.throws(() => parseProgram("### Dinner\n6:30 pm\n\n[Photos][missing]\n"));
+test("the photo album bar shows from 5:30 pm on the wedding day, and ever after", () => {
+  assert.equal(programPhotosDue(programMomentAt(17 * 60 + 29).getTime()), false);
+  assert.equal(programPhotosDue(programMomentAt(17 * 60 + 30).getTime()), true);
+  assert.equal(programPhotosDue(programMomentAt(25 * 60).getTime()), true);
+  assert.equal(programPhotosDue(new Date("2026-12-01T00:00:00Z").getTime()), false);
+  assert.equal(programPhotosDue(new Date("2027-01-01T00:00:00Z").getTime()), true);
 });
 
 test("content/program.md parses in time order", () => {

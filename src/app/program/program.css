@@ -498,66 +498,6 @@ button.program-row:focus-visible {
   width: 100%;
 }
 
-/* A link button, e.g. the shared photo album: an outlined pink pill with a small note under it. */
-.program-link {
-  margin-top: 0.75rem;
-  text-align: center;
-}
-
-.program-link-button {
-  align-items: center;
-  border: 1px solid var(--program-accent);
-  border-radius: 999px;
-  color: var(--program-accent);
-  display: inline-flex;
-  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
-  font-size: 0.875rem;
-  font-weight: 700;
-  gap: 0.55rem;
-  letter-spacing: 0.16em;
-  min-height: 2.75rem;
-  padding: 0.6rem 1.4rem;
-  text-decoration: none;
-  text-transform: uppercase;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.program-link-button:active {
-  background: color-mix(in srgb, var(--program-accent) 8%, transparent);
-}
-
-@media (hover: hover) {
-  .program-link-button:hover {
-    background: var(--program-accent);
-    color: var(--program-paper);
-  }
-}
-
-.program-link-button:focus-visible {
-  outline: 2px solid var(--program-accent);
-  outline-offset: 3px;
-}
-
-.program-link-icon {
-  fill: none;
-  flex: none;
-  height: 1.15rem;
-  stroke: currentColor;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
-  width: 1.15rem;
-}
-
-.program-link-note {
-  color: var(--program-muted);
-  font-size: 1rem;
-  font-style: italic;
-  line-height: 1.4;
-  margin: 0.55rem auto 0;
-  max-width: 22rem;
-  text-wrap: balance;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .program-panel,
   .program-toggle {
@@ -703,8 +643,106 @@ html:has(.program-unplugged[open]) {
 
 /* /program-admin's time scrubber */
 
+/* The shared photo album: a bar fixed to the bottom from cocktail hour on (above the scrubber on /program-admin). */
+.program-page {
+  --program-photos-bottom: 0px;
+  --program-photos-space: 7rem;
+}
+
+.program-page:has(.program-photos) {
+  padding-bottom: calc(var(--program-photos-space) + var(--program-photos-bottom) + max(1.5rem, env(safe-area-inset-bottom)));
+}
+
+.program-photos {
+  animation: program-photos-in 0.45s ease both;
+  /* Solid paper, so the timeline doesn't show through behind the note. */
+  background: var(--program-paper);
+  border-top: 1px solid var(--program-rule);
+  bottom: var(--program-photos-bottom);
+  box-shadow: 0 -8px 24px rgba(27, 74, 50, 0.08);
+  left: 0;
+  padding: 0.8rem max(1rem, env(safe-area-inset-right)) max(0.8rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  position: fixed;
+  right: 0;
+  text-align: center;
+  z-index: 9;
+}
+
+@keyframes program-photos-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+.program-photos-button {
+  align-items: center;
+  background: var(--program-accent);
+  border-radius: 999px;
+  color: var(--program-paper);
+  display: inline-flex;
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  gap: 0.6rem;
+  justify-content: center;
+  letter-spacing: 0.16em;
+  max-width: 22rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.6rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.program-photos-button:active {
+  background: color-mix(in srgb, var(--program-accent) 85%, black);
+}
+
+.program-photos-button:focus-visible {
+  outline: 2px solid var(--program-accent);
+  outline-offset: 3px;
+}
+
+.program-photos-icon {
+  fill: none;
+  flex: none;
+  height: 1.2rem;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  width: 1.2rem;
+}
+
+.program-photos-note {
+  color: var(--program-muted);
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.35;
+  margin: 0.45rem auto 0;
+  max-width: 24rem;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .program-photos {
+    animation: none;
+  }
+}
+
 .program-page-admin {
   padding-bottom: calc(9.5rem + env(safe-area-inset-bottom));
+}
+
+/* The scrubber is 7.5rem plus its bottom padding: the photo album bar sits just above it. */
+.program-page-admin {
+  --program-photos-bottom: calc(7.5rem + max(0.9rem, env(safe-area-inset-bottom)));
+}
+
+.program-page-admin .program-photos {
+  padding-bottom: 0.8rem;
 }
 
 .program-scrubber {

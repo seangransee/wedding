@@ -1,7 +1,15 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
-import { autoOpenProgramIndex, currentProgramIndex, type ProgramItem, type ProgramNotice } from "@/lib/program";
+import {
+  autoOpenProgramIndex,
+  currentProgramIndex,
+  programPhotosDue,
+  type ProgramItem,
+  type ProgramLink,
+  type ProgramNotice,
+} from "@/lib/program";
+import { PhotosBar } from "./photos-bar";
 import { ProgramDetails } from "./program-details";
 import { UnpluggedNotice } from "./unplugged-notice";
 
@@ -37,11 +45,14 @@ function splitTime(time: string) {
 export function ProgramTimeline({
   items,
   notice,
+  photos,
   simulatedNow,
 }: {
   items: ProgramItem[];
   /** The unplugged-ceremony pop-up. */
   notice: ProgramNotice;
+  /** The shared photo album, fixed to the bottom of the page from cocktail hour on. */
+  photos: ProgramLink;
   simulatedNow?: number;
 }) {
   const baseId = useId();
@@ -143,6 +154,7 @@ export function ProgramTimeline({
           );
         })}
       </ol>
+      {now !== null && programPhotosDue(now) ? <PhotosBar link={photos} /> : null}
     </>
   );
 }

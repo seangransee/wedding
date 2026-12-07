@@ -8,6 +8,7 @@ import {
   programMomentAt,
   UNPLUGGED_UNTIL_MINUTES,
   type ProgramItem,
+  type ProgramLink,
   type ProgramNotice,
 } from "@/lib/program";
 import { ProgramSheet } from "../program/program-sheet";
@@ -19,7 +20,15 @@ const START = 16 * 60;
 const END = 24 * 60 + 30;
 const STEP = 5;
 
-export function ProgramAdminClient({ items, notice }: { items: ProgramItem[]; notice: ProgramNotice }) {
+export function ProgramAdminClient({
+  items,
+  notice,
+  photos,
+}: {
+  items: ProgramItem[];
+  notice: ProgramNotice;
+  photos: ProgramLink;
+}) {
   const [minutes, setMinutes] = useState(16 * 60 + 30);
   const moment = programMomentAt(minutes);
   const current = currentProgramIndex(items, moment);
@@ -32,7 +41,7 @@ export function ProgramAdminClient({ items, notice }: { items: ProgramItem[]; no
     <>
       <ProgramSheet className="program-page-admin">
         {/* Remount when the open section changes, so the timeline shows what a guest opening the page then would see. */}
-        <ProgramTimeline key={`${current}-${autoOpen}`} items={items} notice={notice} simulatedNow={moment.getTime()} />
+        <ProgramTimeline key={`${current}-${autoOpen}`} items={items} notice={notice} photos={photos} simulatedNow={moment.getTime()} />
       </ProgramSheet>
 
       <div className="program-scrubber" role="group" aria-label="Simulated time">
