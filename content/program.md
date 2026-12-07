@@ -56,6 +56,14 @@ Lexi's Loved Ones
 
 A cava toast to begin, with wine poured at the table.
 
+#### Speeches
+
+- Father of the Bride: Michael Lorimer
+- Uncle of the Groom: John Gransee
+- Matron of Honor: Melissa Brown
+- Best Man: Andrew Scola
+- The Newlyweds: Sean & Lexi
+
 #### First Course
 
 - Baby Beet Salad — Arugula, spring mix, pistachio, radish, goat cheese, citrus vinaigrette
