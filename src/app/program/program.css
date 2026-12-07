@@ -327,6 +327,7 @@ button.program-row:focus-visible {
   font-style: italic;
   margin: -0.35rem 0 0;
   text-align: center;
+  text-wrap: balance;
 }
 
 .program-detail-heading {
@@ -434,6 +435,7 @@ button.program-row:focus-visible {
   font-size: 0.9375rem;
   font-style: italic;
   line-height: 1.3;
+  text-wrap: balance;
 }
 
 /* Side-by-side lists (bride's side, groom's side), each under a small caption. */
@@ -498,7 +500,7 @@ button.program-row:focus-visible {
 
 /* A link button, e.g. the shared photo album: an outlined pink pill with a small note under it. */
 .program-link {
-  margin-top: 0.25rem;
+  margin-top: 0.75rem;
   text-align: center;
 }
 

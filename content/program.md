@@ -46,10 +46,10 @@ Lexi's Loved Ones
 
 #### Passed Hors d'Oeuvres
 
-- Spicy Lime Shrimp Ceviche Spoons — Lime, cilantro
-- Sesame Seared Tuna — Seaweed salad, wasabi aioli
-- Caprese Skewer {veg} — Mozzarella, basil, tomato
 - Beef Wellington — Dijon mustard
+- Bacon-Wrapped Dates — Marcona almonds, Manchego cheese fondue
+- Caprese Skewers {veg} — Mozzarella, grape tomatoes, basil
+- Shrimp & Avocado Ceviche Spoons — Spicy lime
 
 [Share your photos][photos]
 Add them to our shared album tonight, or any time after the wedding.
@@ -57,7 +57,21 @@ Add them to our shared album tonight, or any time after the wedding.
 ### Dinner
 6:30 pm
 
-Placeholder: the menu, toasts, cake cutting, and first dances.
+A cava toast to begin, with wine poured at the table.
+
+#### First Course
+
+- Baby Beet Salad — Arugula, spring mix, pistachio, radish, goat cheese, citrus vinaigrette
+
+#### Entrée
+
+- Center Cut Filet Mignon — Truffle mash, asparagus, red wine caramelized onions, bordelaise
+- Locally Sourced Whitefish — Hearty farro, charred Brussels sprouts, lemon caper coulis
+- Truffle Mushroom Gnocchi {veg} — Spinach, mushroom ragout, blistered tomato
+
+#### Dessert
+
+- Wedding Cake & Coffee — Cake by Bittersweet Pastry Shop
 
 [Share your photos][photos]
 Add them to our shared album tonight, or any time after the wedding.
@@ -74,7 +88,10 @@ Add them to our shared album tonight, or any time after the wedding.
 ### Intermission & Tacos
 10:00 pm
 
-Taco bar with slow-roasted pork shoulder, cilantro crema, lime, avocado, queso fresco, roasted vegetables, and corn & flour tortillas.
+#### Late Night Taco Bar
+
+- Slow-Roasted Pork Shoulder — Corn & flour tortillas
+- All the Fixings — Cilantro crema, avocado, queso fresco, roasted bell peppers & onions, salsa, lime
 
 [Share your photos][photos]
 Add them to our shared album tonight, or any time after the wedding.
