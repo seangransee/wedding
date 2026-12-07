@@ -51,10 +51,16 @@ Lexi's Loved Ones
 - Caprese Skewer {veg} — Mozzarella, basil, tomato
 - Beef Wellington — Dijon mustard
 
+[Share your photos][photos]
+Add them to our shared album tonight, or any time after the wedding.
+
 ### Dinner
 6:30 pm
 
 Placeholder: the menu, toasts, cake cutting, and first dances.
+
+[Share your photos][photos]
+Add them to our shared album tonight, or any time after the wedding.
 
 ### Rod Tuffcurls & The Bench Press
 8:30 pm
@@ -62,13 +68,24 @@ First set
 
 ![Rod Tuffcurls & The Bench Press](/program/rod-tuffcurls-set-1.webp)
 
+[Share your photos][photos]
+Add them to our shared album tonight, or any time after the wedding.
+
 ### Intermission & Tacos
 10:00 pm
 
 Taco bar with slow-roasted pork shoulder, cilantro crema, lime, avocado, queso fresco, roasted vegetables, and corn & flour tortillas.
+
+[Share your photos][photos]
+Add them to our shared album tonight, or any time after the wedding.
 
 ### Rod Tuffcurls & The Bench Press
 10:30 pm
 Second set
 
 ![Rod Tuffcurls & The Bench Press](/program/rod-tuffcurls-set-2.webp)
+
+[Share your photos][photos]
+Add them to our shared album tonight, or any time after the wedding.
+
+[photos]: https://photos.app.goo.gl/qe7tCbt8rop6myiy5

@@ -22,6 +22,7 @@ export type ProgramDetail =
   | { type: "text"; text: string }
   | { type: "image"; src: string; alt: string }
   | { type: "heading"; text: string }
+  | { type: "link"; href: string; label: string; note: string }
   | { type: "list"; style: "roles" | "names"; items: ProgramListItem[]; caption?: string }
   | ({ type: "notice" } & ProgramNotice);
 
@@ -31,6 +32,10 @@ export type ProgramContent = {
 };
 
 const IMAGE_PATTERN = /^!\[([^\]]*)\]\(\s*(\S+?)\s*\)$/;
+/** `[Label](https://...)` or reference-style `[Label][name]`, alone on a line. */
+const LINK_PATTERN = /^\[([^\]]+)\](?:\(\s*(\S+?)\s*\)|\[([^\]]+)\])$/;
+/** `[name]: https://...` link definitions, used by reference-style links anywhere in the file. */
+const LINK_DEFINITION = /^\[([^\]]+)\]:\s*(\S+)\s*$/gm;
 const MARKER_TOKEN = /\s*\{(?:paw|veg)\}\s*/g;
 
 /** The wedding day in Chicago, and when the evening ends (midnight). */
@@ -91,8 +96,19 @@ export function parseProgramNotice(markdown: string): ProgramNotice {
   return { title: heading.replace(/^#+\s*/, ""), body };
 }
 
-function parseDetail(paragraph: string, content: ProgramContent): ProgramDetail | null {
+function parseDetail(
+  paragraph: string,
+  content: ProgramContent,
+  links: Map<string, string>,
+): ProgramDetail | null {
   const lines = paragraph.split("\n").map((line) => line.trim());
+  // A link button, with any lines under it as a small note.
+  const link = LINK_PATTERN.exec(lines[0]);
+  if (link) {
+    const href = link[2] ?? links.get(link[3].toLowerCase());
+    if (!href) throw new Error(`content/program.md: no "[${link[3]}]: https://..." line for the link "${link[1]}".`);
+    return { type: "link", href, label: link[1].trim(), note: lines.slice(1).join(" ") };
+  }
   const isItem = (line: string) => /^[-*]\s+/.test(line);
   // A list, optionally under a one-line caption (two captioned lists in a row sit side by side).
   const captioned = lines.length > 1 && !isItem(lines[0]) && lines.slice(1).every(isItem);
@@ -120,12 +136,19 @@ function parseDetail(paragraph: string, content: ProgramContent): ProgramDetail 
  * text; an image written as `![Description](/path/to/image.webp)`; a `####` subheading; a `-` list of
  * "Role: Name" lines (shown as role over name) or "Name — note" lines (note under the name), optionally under a
  * one-line caption (two captioned lists in a row become side-by-side columns), where `{paw}` adds a
- * small paw print and `{veg}` a vegetarian mark; a `>` quote, its first line a title, for a framed note; or `{wedding-party}` for the wedding party's
- * roles (merged with a roles list right after it).
+ * small paw print and `{veg}` a vegetarian mark; a `>` quote, its first line a title, for a framed note;
+ * `{wedding-party}` for the wedding party's roles (merged with a roles list right after it); or a link button,
+ * `[Label](https://...)` or `[Label][name]` with one `[name]: https://...` line anywhere in the file, where any
+ * lines under it are a small note.
  */
 export function parseProgram(markdown: string, content: ProgramContent = {}): ProgramItem[] {
   const items: ProgramItem[] = [];
-  const blocks = markdown.replace(/\r\n/g, "\n").split(/^###\s+/m).slice(1);
+  const links = new Map<string, string>();
+  const source = markdown.replace(/\r\n/g, "\n").replace(LINK_DEFINITION, (_, name: string, href: string) => {
+    links.set(name.toLowerCase(), href);
+    return "";
+  });
+  const blocks = source.split(/^###\s+/m).slice(1);
 
   for (const block of blocks) {
     const [heading, ...rest] = block.split("\n");
@@ -142,7 +165,7 @@ export function parseProgram(markdown: string, content: ProgramContent = {}): Pr
     }
     const details: ProgramDetail[] = [];
     for (const paragraph of paragraphs.slice(1)) {
-      const detail = parseDetail(paragraph, content);
+      const detail = parseDetail(paragraph, content, links);
       const previous = details.at(-1);
       if (
         detail?.type === "list" &&

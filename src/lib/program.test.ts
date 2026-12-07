@@ -54,6 +54,25 @@ and cake.
   assert.throws(() => parseProgram("### Oops\nNo time here"));
 });
 
+test("parseProgram reads link buttons, inline or by reference, with a note", () => {
+  const [item] = parseProgram(`### Dinner
+6:30 pm
+
+[Share your photos][Photos]
+Add them to our album,
+any time.
+
+[Menu](https://example.com/menu)
+
+[photos]: https://example.com/album
+`);
+  assert.deepEqual(item.details, [
+    { type: "link", href: "https://example.com/album", label: "Share your photos", note: "Add them to our album, any time." },
+    { type: "link", href: "https://example.com/menu", label: "Menu", note: "" },
+  ]);
+  assert.throws(() => parseProgram("### Dinner\n6:30 pm\n\n[Photos][missing]\n"));
+});
+
 test("content/program.md parses in time order", () => {
   const items = parseProgram(readFileSync("content/program.md", "utf8"));
   assert.ok(items.length > 0);

@@ -496,6 +496,66 @@ button.program-row:focus-visible {
   width: 100%;
 }
 
+/* A link button, e.g. the shared photo album: an outlined pink pill with a small note under it. */
+.program-link {
+  margin-top: 0.25rem;
+  text-align: center;
+}
+
+.program-link-button {
+  align-items: center;
+  border: 1px solid var(--program-accent);
+  border-radius: 999px;
+  color: var(--program-accent);
+  display: inline-flex;
+  font-family: var(--font-geist-sans), "Cormorant Garamond", Georgia, serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  gap: 0.55rem;
+  letter-spacing: 0.16em;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.4rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.program-link-button:active {
+  background: color-mix(in srgb, var(--program-accent) 8%, transparent);
+}
+
+@media (hover: hover) {
+  .program-link-button:hover {
+    background: var(--program-accent);
+    color: var(--program-paper);
+  }
+}
+
+.program-link-button:focus-visible {
+  outline: 2px solid var(--program-accent);
+  outline-offset: 3px;
+}
+
+.program-link-icon {
+  fill: none;
+  flex: none;
+  height: 1.15rem;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  width: 1.15rem;
+}
+
+.program-link-note {
+  color: var(--program-muted);
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.4;
+  margin: 0.55rem auto 0;
+  max-width: 22rem;
+  text-wrap: balance;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .program-panel,
   .program-toggle {
