@@ -62,7 +62,6 @@ A cava toast to begin, with wine poured at the table.
 - Uncle of the Groom: John Gransee
 - Matron of Honor: Melissa Brown
 - Best Man: Andrew Scola
-- The Newlyweds: Sean & Lexi
 
 #### First Course
 
