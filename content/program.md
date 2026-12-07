@@ -60,6 +60,13 @@ A cava toast to begin, with wine poured at the table.
 
 - Baby Beet Salad — Arugula, spring mix, pistachio, radish, goat cheese, citrus vinaigrette
 
+#### Speeches
+
+- Father of the Bride: Michael Lorimer
+- Uncle of the Groom: John Gransee
+- Matron of Honor: Melissa Brown
+- Best Man: Andrew Scola
+
 #### Entrée
 
 - Center Cut Filet Mignon — Truffle mash, asparagus, red wine caramelized onions, bordelaise
@@ -69,13 +76,6 @@ A cava toast to begin, with wine poured at the table.
 #### Dessert
 
 - Wedding Cake & Coffee — Cake by Bittersweet Pastry Shop
-
-#### Speeches
-
-- Father of the Bride: Michael Lorimer
-- Uncle of the Groom: John Gransee
-- Matron of Honor: Melissa Brown
-- Best Man: Andrew Scola
 
 ### Rod Tuffcurls & The Bench Press
 8:30 pm
