@@ -10,6 +10,8 @@ Next.js app for Sean and Lexi's wedding website. The app has four main surfaces:
 - `/program-notice` - resets this browser's unplugged-notice acknowledgement (`resetUnpluggedAcknowledgement`) and replaces itself with `/program`, so the notice pops up again (only while it is still due, before 5:30 pm CT on Dec 12). `noindex`, linked from nowhere.
 - `/program-admin` - the same program with a fixed time scrubber at the bottom (4:00 pm to 12:30 am on Dec 12, 5-minute steps, plus previous/next-event buttons) to preview what a guest opening `/program` at that moment would see. Not password-gated (it shows nothing private), `noindex`, and linked only from the `/admin` header.
 
+The most up-to-date wedding-day timeline lives in Aisle Planner: https://www.aisleplanner.com/app/project/531106/tools/timeline. Check it whenever you need the current schedule (e.g. before changing `content/program.md` or the schedule Markdown).
+
 Long-form public/invitation copy lives in Markdown files under `content/` so non-technical editors can update it without touching React code. Current files:
 
 - `content/our-story.md` - the Our Story section. Its body copy uses Libre Baskerville at 18px on phones / 20px at 640px+, capped at the smaller of 60ch and 720px, on a solid dark-green panel (`#our-story` rules in `globals.css`) so it stays readable despite the compact public/invitation root type scale. Inline Markdown links open in a new tab; the first Nala mention links to her Instagram and "hopped across the globe" links to Sean's travel page.
