@@ -244,6 +244,20 @@ button.program-row:focus-visible {
   line-height: 1.3;
 }
 
+.program-subtitle-link {
+  color: var(--program-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--program-accent) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+
+.program-subtitle-link:hover,
+.program-subtitle-link:focus-visible {
+  text-decoration-color: var(--program-accent);
+}
+
 /* The expand control: a fine ring with a chevron that turns and fills when open. */
 .program-toggle {
   align-self: center;

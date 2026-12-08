@@ -1,5 +1,6 @@
 ### Seating Begins
 4:30 pm
+While you're waiting for the ceremony to begin, [meet the wedding party](/#wedding-party).
 
 ### Ceremony
 5:00 pm

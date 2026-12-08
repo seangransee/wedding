@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { Fragment, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import {
   autoOpenProgramIndex,
   currentProgramIndex,
@@ -42,6 +42,21 @@ function splitTime(time: string) {
  * `simulatedNow` (ms) replaces the real clock, for /program-admin's time scrubber: the timeline shows that moment
  * as if the page had just been opened then.
  */
+/** A subtitle's `[label](/path)` links: real links on rows that don't expand, plain text inside a row's button. */
+function subtitleText(line: string, links: boolean): ReactNode {
+  return line.split(/(\[[^\]]+\]\([^)\s]+\))/).map((part, index) => {
+    const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
+    if (!link) return <Fragment key={index}>{part}</Fragment>;
+    return links ? (
+      <a key={index} className="program-subtitle-link" href={link[2]}>
+        {link[1]}
+      </a>
+    ) : (
+      <Fragment key={index}>{link[1]}</Fragment>
+    );
+  });
+}
+
 export function ProgramTimeline({
   items,
   notice,
@@ -109,7 +124,7 @@ export function ProgramTimeline({
                 <span className="program-title">{item.title}</span>
                 {item.subtitle.map((line) => (
                   <span key={line} className="program-subtitle">
-                    {line}
+                    {subtitleText(line, !expandable)}
                   </span>
                 ))}
               </span>
