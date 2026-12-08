@@ -30,9 +30,9 @@
 Sean's Loved Ones
 - Robert Gransee — Father
 - Susan Gransee — Mother
-- Morgan Kramer — Cousin
-- Norita Kramer — Grandmother
 - Irene Gransee — Grandmother
+- Norita Kramer — Grandmother
+- Morgan Kramer — Cousin
 
 Lexi's Loved Ones
 - Dorcas Barrow — Grandmother
