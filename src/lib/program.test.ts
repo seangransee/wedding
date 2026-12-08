@@ -198,6 +198,24 @@ test("parseProgram builds headings, merged role lists and notices", () => {
     roles.items.map((item) => item.label),
     ["Best Man", "Ring Bearer"],
   );
+  // A role already in the wedding party is replaced in place (picking up the paw), not repeated.
+  const [withNala] = parseProgram("### C\n5:00 pm\n\n{wedding-party}\n\n- Ring Bearer: Nala {paw}\n", {
+    weddingParty: weddingPartyRoles([
+      { name: "Andrew", title: "Best Man" },
+      { name: "Nala", title: "Ring Bearer" },
+      { name: "Cole", title: "Ring Bearer Minder" },
+    ]),
+  });
+  const merged = withNala.details[0];
+  assert.ok(merged.type === "list");
+  assert.deepEqual(
+    merged.items.map((item) => [item.label, item.names, item.paw]),
+    [
+      ["Best Man", ["Andrew"], false],
+      ["Ring Bearer", ["Nala"], true],
+      ["Ring Bearer Minder", ["Cole"], false],
+    ],
+  );
   const [columns] = parseProgram("### C\n5:00 pm\n\nLeft\n- Ann — Aunt\n\nRight\n- Bob — Uncle\n");
   assert.deepEqual(
     columns.details.map((detail) => (detail.type === "list" ? detail.caption : null)),

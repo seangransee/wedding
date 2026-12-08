@@ -106,6 +106,22 @@ export function weddingPartyRoles(members: { name: string; title: string }[]): P
   }));
 }
 
+/**
+ * Append `next` to `items`, except that an entry with the same role and names as an earlier one replaces it in place
+ * (e.g. program.md's "Ring Bearer: Nala {paw}" adds the paw to the wedding party's Ring Bearer instead of repeating it).
+ */
+function mergeListItems(items: ProgramListItem[], next: ProgramListItem[]): ProgramListItem[] {
+  const merged = [...items];
+  for (const item of next) {
+    const index = merged.findIndex(
+      (existing) => existing.label === item.label && existing.names.join("\n") === item.names.join("\n"),
+    );
+    if (index >= 0 && item.label) merged[index] = item;
+    else merged.push(item);
+  }
+  return merged;
+}
+
 /** A notice file: a `##` title, then paragraphs. */
 export function parseProgramNotice(markdown: string): ProgramNotice {
   const paragraphs = markdown
@@ -195,7 +211,7 @@ export function parseProgram(markdown: string, content: ProgramContent = {}): Pr
         !detail.caption &&
         !previous.caption
       ) {
-        details[details.length - 1] = { ...previous, items: [...previous.items, ...detail.items] };
+        details[details.length - 1] = { ...previous, items: mergeListItems(previous.items, detail.items) };
       } else if (detail) {
         details.push(detail);
       }

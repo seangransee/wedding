@@ -85,3 +85,11 @@ Ring Bearer Minder
 ![Cole Fleener](/wedding-party/cole-fleener.webp)
 
 Cole is Lexi’s cousin’s son and the sweetest, most caring boy you’ll ever meet. He’s always checking in on everyone around him to make sure they’re okay. He’s also a fantastic wrestler, though unfortunately (or maybe fortunately) Lexi has never seen him in action.
+
+### Nala
+
+Ring Bearer
+
+![Nala](/wedding-party/nala.webp)
+
+Description coming soon
