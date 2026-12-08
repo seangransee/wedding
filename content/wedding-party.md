@@ -92,4 +92,4 @@ Ring Bearer
 
 ![Nala](/wedding-party/nala.webp)
 
-Description coming soon
+Sean and Lexi brought Nala home in January 2021, and she’s been running the household ever since. With 11 countries under her collar, she’s better traveled than most dogs. Nala has since retired from professional modeling and is now a stay-at-home dog daughter, contributing nothing to the household finances.
