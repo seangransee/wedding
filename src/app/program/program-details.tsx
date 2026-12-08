@@ -117,6 +117,28 @@ export function ProgramDetails({ details }: { details: ProgramDetail[] }) {
             ))}
           </aside>
         );
+      case "selections":
+        return (
+          <ul key={index} className="program-selections" aria-label="Your entrées">
+            {detail.items.map((person, position) => (
+              <li key={position} className="program-selection">
+                <span className="program-selection-name">{person.name}</span>
+                {person.dish ? (
+                  <>
+                    <Names item={person.dish} />
+                    {person.dish.note ? <span className="program-list-note">{inline(person.dish.note)}</span> : null}
+                  </>
+                ) : null}
+                {person.dietaryNotes ? (
+                  <span className="program-selection-dietary">
+                    <span className="program-selection-dietary-label">Dietary notes</span>
+                    {person.dietaryNotes}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        );
       case "list":
         return detail.style === "roles" ? (
           <dl key={index} className="program-roles" data-odd={detail.items.length % 2 === 1 || undefined}>

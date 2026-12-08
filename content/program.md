@@ -69,8 +69,8 @@ A cava toast to begin, with wine poured at the table.
 
 #### Entrée
 
-- Center Cut Filet Mignon — Truffle mash, asparagus, red wine caramelized onions, bordelaise
-- Locally Sourced Whitefish — Hearty farro, charred Brussels sprouts, lemon caper coulis
+- Center Cut Filet Mignon {beef} — Truffle mash, asparagus, red wine caramelized onions, bordelaise
+- Locally Sourced Whitefish {fish} — Hearty farro, charred Brussels sprouts, lemon caper coulis
 - Truffle Mushroom Gnocchi {veg} — Spinach, mushroom ragout, blistered tomato
 
 #### Dessert

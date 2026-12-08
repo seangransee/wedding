@@ -12,8 +12,23 @@ export type ProgramItem = {
   details: ProgramDetail[];
 };
 
-/** One line of a details list: "Role: Name" (label above the names) or "Name — note" (note below). */
-export type ProgramListItem = { label: string; names: string[]; note: string; paw: boolean; vegetarian: boolean };
+export type ProgramMeal = "beef" | "fish" | "vegetarian";
+
+/**
+ * One line of a details list: "Role: Name" (label above the names) or "Name — note" (note below). `meal` marks the
+ * dinner entrées (`{beef}`, `{fish}`, and `{veg}` in the same list), so a logged-in guest sees just their choices.
+ */
+export type ProgramListItem = {
+  label: string;
+  names: string[];
+  note: string;
+  paw: boolean;
+  vegetarian: boolean;
+  meal?: ProgramMeal;
+};
+
+/** What one person in a logged-in guest's party chose: their place-card name, entrée and dietary notes. */
+export type ProgramMealSelection = { name: string; meal: ProgramMeal | null; dietaryNotes: string };
 
 /** A link with a small note, e.g. the shared photo album bar (from its own Markdown file). */
 export type ProgramLink = { href: string; label: string; note: string };
@@ -27,6 +42,7 @@ export type ProgramDetail =
   | { type: "heading"; text: string }
   | { type: "link"; label: string; href: string }
   | { type: "list"; style: "roles" | "names"; items: ProgramListItem[]; caption?: string }
+  | { type: "selections"; items: { name: string; dish: ProgramListItem | null; dietaryNotes: string }[] }
   | ({ type: "notice" } & ProgramNotice);
 
 export type ProgramContent = {
@@ -36,7 +52,7 @@ export type ProgramContent = {
 
 const IMAGE_PATTERN = /^!\[([^\]]*)\]\(\s*(\S+?)\s*\)$/;
 const LINK_PATTERN = /^\[([^\]]+)\]\(\s*(\S+?)\s*\)$/;
-const MARKER_TOKEN = /\s*\{(?:paw|veg)\}\s*/g;
+const MARKER_TOKEN = /\s*\{(?:paw|veg|beef|fish)\}\s*/g;
 
 /** The wedding day in Chicago, and when the evening ends (midnight). */
 export const PROGRAM_DATE = "2026-12-12";
@@ -62,11 +78,16 @@ export function parseProgramListItem(line: string): ProgramListItem {
   const raw = line.replace(/^[-*]\s+/, "").trim();
   const paw = /\{paw\}/.test(raw);
   const vegetarian = /\{veg\}/.test(raw);
+  const meal = /\{beef\}/.test(raw) ? "beef" : /\{fish\}/.test(raw) ? "fish" : null;
   const text = raw.replace(MARKER_TOKEN, " ").trim();
   const role = /^([^:*]+):\s+(.+)$/.exec(text);
-  if (role) return { label: role[1].trim(), names: [role[2].trim()], note: "", paw, vegetarian };
-  const [name, ...note] = text.split(/\s+[—–-]\s+/);
-  return { label: "", names: [name.trim()], note: note.join(" — ").trim(), paw, vegetarian };
+  const item: ProgramListItem = role
+    ? { label: role[1].trim(), names: [role[2].trim()], note: "", paw, vegetarian }
+    : (() => {
+        const [name, ...note] = text.split(/\s+[—–-]\s+/);
+        return { label: "", names: [name.trim()], note: note.join(" — ").trim(), paw, vegetarian };
+      })();
+  return meal ? { ...item, meal } : item;
 }
 
 /** Group the wedding party by title, in order, e.g. two Groomsman entries become one "Groomsmen" line. */
@@ -114,7 +135,11 @@ function parseDetail(paragraph: string, content: ProgramContent): ProgramDetail 
   // A list, optionally under a one-line caption (two captioned lists in a row sit side by side).
   const captioned = lines.length > 1 && !isItem(lines[0]) && lines.slice(1).every(isItem);
   if (captioned || lines.every(isItem)) {
-    const items = lines.slice(captioned ? 1 : 0).map(parseProgramListItem);
+    let items = lines.slice(captioned ? 1 : 0).map(parseProgramListItem);
+    // The entrées: in a list with a {beef} or {fish} dish, the {veg} dish is the vegetarian entrée.
+    if (items.some((item) => item.meal)) {
+      items = items.map((item) => (!item.meal && item.vegetarian ? { ...item, meal: "vegetarian" } : item));
+    }
     const style = items.every((item) => item.label) ? "roles" : "names";
     return captioned ? { type: "list", style, items, caption: lines[0] } : { type: "list", style, items };
   }
@@ -179,6 +204,35 @@ export function parseProgram(markdown: string, content: ProgramContent = {}): Pr
   }
 
   return items;
+}
+
+/** Newlines (and runs of spaces) in guest-typed text become single spaces. */
+const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
+
+/**
+ * For a logged-in guest: the entrée list becomes just what their party chose, one line per person (two people who
+ * chose the same dish each get their own line), with their dietary notes. With nothing chosen or noted, the full
+ * menu stays.
+ */
+export function personalizeProgram(items: ProgramItem[], selections: ProgramMealSelection[]): ProgramItem[] {
+  const people = selections
+    .map((person) => ({ ...person, name: oneLine(person.name), dietaryNotes: oneLine(person.dietaryNotes) }))
+    .filter((person) => person.meal || person.dietaryNotes);
+  if (people.length === 0) return items;
+  return items.map((item) => ({
+    ...item,
+    details: item.details.map((detail) => {
+      if (detail.type !== "list" || !detail.items.some((dish) => dish.meal)) return detail;
+      return {
+        type: "selections",
+        items: people.map((person) => ({
+          name: person.name,
+          dish: detail.items.find((dish) => person.meal && dish.meal === person.meal) ?? null,
+          dietaryNotes: person.dietaryNotes,
+        })),
+      };
+    }),
+  }));
 }
 
 /** Minutes into the wedding day for `now` in Chicago, or null when it isn't the wedding day (or that night). */

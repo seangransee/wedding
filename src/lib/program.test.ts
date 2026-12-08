@@ -10,6 +10,7 @@ import {
   parseProgramNotice,
   parseProgramTime,
   parseProgramLink,
+  personalizeProgram,
   programLinkDue,
   programMinutes,
   programPhotosDue,
@@ -205,4 +206,51 @@ test("unpluggedNoticeDue until 5:30 pm on the wedding day", () => {
   assert.equal(unpluggedNoticeDue(new Date("2026-11-29T12:00:00Z").getTime()), true); // weeks before
   assert.equal(unpluggedNoticeDue(new Date("2026-12-12T23:29:00Z").getTime()), true); // 5:29 pm
   assert.equal(unpluggedNoticeDue(new Date("2026-12-12T23:30:00Z").getTime()), false); // 5:30 pm
+});
+
+test("personalizeProgram swaps the entrées for each person's choice and dietary notes", () => {
+  const menu = parseProgram(
+    [
+      "### Cocktail Hour",
+      "5:30 pm",
+      "",
+      "- Caprese Skewers {veg} — Mozzarella",
+      "",
+      "### Dinner",
+      "6:30 pm",
+      "",
+      "#### Entrée",
+      "",
+      "- Filet {beef} — Truffle mash",
+      "- Whitefish {fish} — Farro",
+      "- Gnocchi {veg} — Spinach",
+    ].join("\n"),
+  );
+  const [cocktails, dinner] = menu;
+  assert.equal(cocktails.details[0].type === "list" && cocktails.details[0].items[0].meal, undefined);
+  const entrees = dinner.details[1];
+  assert.ok(entrees.type === "list");
+  assert.deepEqual(entrees.items.map((item) => item.meal), ["beef", "fish", "vegetarian"]);
+  assert.equal(entrees.items[0].names[0], "Filet");
+
+  // Logged out or nothing chosen: the full menu.
+  assert.deepEqual(personalizeProgram(menu, []), menu);
+  assert.deepEqual(personalizeProgram(menu, [{ name: "Sean", meal: null, dietaryNotes: " " }]), menu);
+
+  const personal = personalizeProgram(menu, [
+    { name: "Sean Gransee", meal: "fish", dietaryNotes: "" },
+    { name: "Lexi\nLorimer", meal: "fish", dietaryNotes: "No shellfish,\nplease.\n\nThanks" },
+    { name: "Guest 3", meal: null, dietaryNotes: "Gluten free" },
+  ]);
+  assert.deepEqual(personal[0], cocktails);
+  const selections = personal[1].details[1];
+  assert.ok(selections.type === "selections");
+  assert.deepEqual(
+    selections.items.map((person) => [person.name, person.dish?.names[0] ?? null, person.dietaryNotes]),
+    [
+      ["Sean Gransee", "Whitefish", ""],
+      ["Lexi Lorimer", "Whitefish", "No shellfish, please. Thanks"],
+      ["Guest 3", null, "Gluten free"],
+    ],
+  );
 });
