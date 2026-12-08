@@ -30,7 +30,7 @@ While you're waiting for the ceremony to begin, [meet the wedding party](/#weddi
 #### With Us in Spirit
 
 Sean's Loved Ones
-- Robert Gransee — Father
+- Bob Gransee — Father
 - Susan Gransee — Mother
 - Irene Gransee — Grandmother
 - Norita Kramer — Grandmother
