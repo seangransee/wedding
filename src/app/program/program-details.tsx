@@ -10,7 +10,7 @@ function inline(text: string): ReactNode {
   );
 }
 
-/** A small, quiet paw print (for Nala and Mavis). */
+/** A small, quiet paw print (for Nala). */
 export function PawPrint() {
   return (
     <svg className="program-paw" viewBox="0 0 24 24" aria-label="paw print" role="img">

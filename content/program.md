@@ -37,11 +37,9 @@ Sean's Loved Ones
 Lexi's Loved Ones
 - Dorcas Barrow — Grandmother
 - Robert Barrow — Grandfather
-- Kathryn Lorimer — Grandmother
 - Peg Dick — Family friend
 - Mary Kate Krippenstaple — Family friend
 - Langdon Lorimer — Brother
-- Mavis Lorimer {paw} — Family dog
 
 ### Cocktail Hour
 5:30 pm
