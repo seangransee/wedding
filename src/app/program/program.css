@@ -244,7 +244,7 @@ button.program-row:focus-visible {
   line-height: 1.3;
 }
 
-.program-subtitle-link {
+.program-inline-link {
   color: var(--program-accent);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--program-accent) 40%, transparent);
@@ -253,8 +253,8 @@ button.program-row:focus-visible {
   white-space: nowrap;
 }
 
-.program-subtitle-link:hover,
-.program-subtitle-link:focus-visible {
+.program-inline-link:hover,
+.program-inline-link:focus-visible {
   text-decoration-color: var(--program-accent);
 }
 

@@ -104,11 +104,20 @@ test("currentProgramIndex follows Chicago time on the wedding day", () => {
   assert.equal(programMinutes(new Date("2026-12-13T07:00:00Z")), 25 * 60); // 1 am that night
 });
 
+test("autoOpenProgramIndex opens the first event before the evening starts, and while it runs", () => {
+  const items = parseProgram("### Seating\n4:30 pm\n\nMeet them.\n\n### Ceremony\n5:00 pm\n\nVows.\n");
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-07T18:00:00Z")), 0); // days before
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T22:00:00Z")), 0); // 4:00 pm
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T22:59:00Z")), 0); // 4:59 pm
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T23:00:00Z")), 1); // 5:00 pm: ceremony
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-14T00:00:00Z")), -1); // after
+});
+
 test("autoOpenProgramIndex opens the event now, or the next one when now has no details", () => {
   const items = parseProgram(
     "### Seating\n4:30 pm\n\n### Ceremony\n5:00 pm\n\nVows.\n\n### Cocktails\n5:30 pm\n\nDrinks.\n\n### Break\n10:00 pm\n\n### End\n12:00 am\n",
   );
-  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T22:00:00Z")), -1); // 4:00 pm
+  assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T22:00:00Z")), 1); // 4:00 pm: seating has no details
   assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T22:30:00Z")), 1); // 4:30 pm: ceremony
   assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T23:29:00Z")), 1); // 5:29 pm: ceremony
   assert.equal(autoOpenProgramIndex(items, new Date("2026-12-12T23:30:00Z")), 2); // 5:30 pm: cocktails

@@ -275,6 +275,10 @@ export function currentProgramIndex(items: ProgramItem[], now: Date): number {
  * does (so the ceremony is open from when seating begins). -1 when nothing should open.
  */
 export function autoOpenProgramIndex(items: ProgramItem[], now: Date): number {
+  // Before the evening starts (earlier that day, or any day before), open the first event.
+  if (items.length && now.getTime() < programMomentAt(items[0].startMinutes).getTime()) {
+    return items[0].details.length ? 0 : items[1]?.details.length ? 1 : -1;
+  }
   const current = currentProgramIndex(items, now);
   if (current === -1) return -1;
   if (items[current].details.length > 0) return current;
