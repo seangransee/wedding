@@ -131,7 +131,7 @@ export function ProgramDetails({ details }: { details: ProgramDetail[] }) {
           <ul key={index} className="program-selections" aria-label="Your entrées">
             {detail.items.map((person, position) => (
               <li key={position} className="program-selection">
-                <span className="program-selection-name">{person.name}</span>
+                {person.name ? <span className="program-selection-name">{person.name}</span> : null}
                 {person.dish ? (
                   <>
                     <Names item={person.dish} />

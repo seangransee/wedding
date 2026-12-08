@@ -81,7 +81,7 @@ A cava toast to begin, with wine poured at the table.
 - Fudge Cake — Dark chocolate mousse, raspberry preserves
 - Coffee
 
-Wedding cakes by Bittersweet Pastry Shop. They contain no nuts, but the bakery is not nut free, and they are not gluten free.
+Cake contains gluten, but does not contain nuts. Bakery is not nut-free.
 
 ### Rod Tuffcurls & The Bench Press
 8:30 pm

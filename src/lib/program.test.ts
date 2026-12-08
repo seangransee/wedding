@@ -280,4 +280,12 @@ test("personalizeProgram swaps the entrées for each person's choice and dietary
       ["Guest 3", null, "Gluten free"],
     ],
   );
+
+  // A party of one: their choice, no name.
+  const alone = personalizeProgram(menu, [{ name: null, meal: "beef", dietaryNotes: "" }])[1].details[1];
+  assert.ok(alone.type === "selections");
+  assert.deepEqual(
+    alone.items.map((person) => [person.name, person.dish?.names[0] ?? null]),
+    [[null, "Filet"]],
+  );
 });

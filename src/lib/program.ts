@@ -28,7 +28,8 @@ export type ProgramListItem = {
 };
 
 /** What one person in a logged-in guest's party chose: their place-card name, entrée and dietary notes. */
-export type ProgramMealSelection = { name: string; meal: ProgramMeal | null; dietaryNotes: string };
+/** One attending person's choices. `name` is null for a party of one, whose line shows no name. */
+export type ProgramMealSelection = { name: string | null; meal: ProgramMeal | null; dietaryNotes: string };
 
 /** A link with a small note, e.g. the shared photo album bar (from its own Markdown file). */
 export type ProgramLink = { href: string; label: string; note: string };
@@ -42,7 +43,7 @@ export type ProgramDetail =
   | { type: "heading"; text: string }
   | { type: "link"; label: string; href: string }
   | { type: "list"; style: "roles" | "names"; items: ProgramListItem[]; caption?: string }
-  | { type: "selections"; items: { name: string; dish: ProgramListItem | null; dietaryNotes: string }[] }
+  | { type: "selections"; items: { name: string | null; dish: ProgramListItem | null; dietaryNotes: string }[] }
   | ({ type: "notice" } & ProgramNotice);
 
 export type ProgramContent = {
@@ -228,11 +229,15 @@ const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 /**
  * For a logged-in guest: the entrée list becomes just what their party chose, one line per person (two people who
  * chose the same dish each get their own line), with their dietary notes. With nothing chosen or noted, the full
- * menu stays.
+ * menu stays. A party of one gets no name on their line (`name: null`).
  */
 export function personalizeProgram(items: ProgramItem[], selections: ProgramMealSelection[]): ProgramItem[] {
   const people = selections
-    .map((person) => ({ ...person, name: oneLine(person.name), dietaryNotes: oneLine(person.dietaryNotes) }))
+    .map((person) => ({
+      ...person,
+      name: person.name === null ? null : oneLine(person.name),
+      dietaryNotes: oneLine(person.dietaryNotes),
+    }))
     .filter((person) => person.meal || person.dietaryNotes);
   if (people.length === 0) return items;
   return items.map((item) => ({

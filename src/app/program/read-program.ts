@@ -44,8 +44,8 @@ async function readGuestMealSelections(): Promise<ProgramMealSelection[]> {
     return data.attendees
       .filter((attendee) => attendee.position <= attending)
       .map((attendee) => ({
-        // An unnamed place card falls back to the invitation's name (alone) or "Guest 2".
-        name: attendee.fullName.trim() || (attending === 1 ? data.guest.name : `Guest ${attendee.position}`),
+        // Only a party of more than one needs names; an unnamed place card there reads "Guest 2".
+        name: attending === 1 ? null : attendee.fullName.trim() || `Guest ${attendee.position}`,
         meal: attendee.mealType,
         dietaryNotes: attendee.dietaryNotes,
       }));
