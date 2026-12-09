@@ -17,8 +17,6 @@
 
 - Ring Bearer: Nala {paw}
 
-[Meet the wedding party](/#wedding-party)
-
 #### Readings
 
 - *On Friendship*, by Robert Johnson — Read by Connie Petersen
