@@ -1,4 +1,4 @@
-### Ceremony Seating Begins
+### Seating Begins
 4:30 pm
 
 > An unplugged ceremony
