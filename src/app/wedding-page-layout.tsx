@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ProgramLink } from "@/lib/program";
+import { PhotosButton } from "./photos-button";
 import { ProgramButton } from "./program-button";
 import { WEDDING_DETAILS } from "./wedding-details";
 
@@ -8,6 +10,7 @@ type WeddingPageLayoutProps = {
   scheduleFirst: boolean;
   hasCompletedRsvp: boolean;
   hasPhotos: boolean;
+  photosLink: ProgramLink;
   panelId: string;
   panelNavLabel: string;
   panelClassName: string;
@@ -26,12 +29,14 @@ const followingBlockClassName = "relative z-10 mx-auto mt-12 max-w-5xl sm:mt-16 
 
 function PageNav({
   hasPhotos,
+  photosLink,
   panelId,
   panelNavLabel,
   scheduleFirst,
   hasCompletedRsvp,
 }: {
   hasPhotos: boolean;
+  photosLink: ProgramLink;
   panelId: string;
   panelNavLabel: string;
   scheduleFirst: boolean;
@@ -69,7 +74,10 @@ function PageNav({
           {WEDDING_DETAILS.brand}
         </p>
       ) : null}
-      <ProgramButton />
+      <div className="guest-nav-cards">
+        <ProgramButton />
+        <PhotosButton link={photosLink} />
+      </div>
       <div className="guest-page-nav-list">
         {navItems.map((item) => (
           <a
@@ -89,6 +97,7 @@ export function WeddingPageLayout({
   scheduleFirst,
   hasCompletedRsvp,
   hasPhotos,
+  photosLink,
   panelId,
   panelNavLabel,
   panelClassName,
@@ -168,6 +177,7 @@ export function WeddingPageLayout({
     >
       <PageNav
         hasPhotos={hasPhotos}
+        photosLink={photosLink}
         panelId={panelId}
         panelNavLabel={panelNavLabel}
         scheduleFirst={isScheduleFirst}

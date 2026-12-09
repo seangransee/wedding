@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { getWeddingPhotos } from "@/lib/photos";
+import { readPhotosLink } from "./program/read-program";
 import { MarkdownContent } from "./markdown-content";
 import { getWeddingCalendarUrl, WEDDING_DETAILS } from "./wedding-details";
 import { PhotosSection } from "./photos-section";
@@ -111,6 +112,7 @@ export async function WeddingPageShell({
         scheduleFirst={scheduleFirst}
         hasCompletedRsvp={hasCompletedRsvp}
         hasPhotos={photos.length > 0}
+        photosLink={readPhotosLink()}
         panelId={panelId}
         panelNavLabel={panelNavLabel}
         panelClassName={panelClassName}
