@@ -5,7 +5,7 @@
 >
 > We'd love for you to be fully present with us. Please refrain from using phones during the ceremony. Once cocktail hour begins, snap away!
 
-*Ceremony begins promptly at 5pm. While you're waiting, [meet the wedding party](/#wedding-party).*
+Ceremony begins promptly at 5pm. While you're waiting, [meet the wedding party](/#wedding-party).
 
 - Officiant: Stephanie Nader
 - Father of the Bride: Michael Lorimer

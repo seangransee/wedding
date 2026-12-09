@@ -246,8 +246,8 @@ button.program-row:focus-visible {
 
 .program-inline-link {
   color: var(--program-accent);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--program-accent) 40%, transparent);
+  text-decoration: underline dashed;
+  text-decoration-color: color-mix(in srgb, var(--program-accent) 55%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   white-space: nowrap;
@@ -344,6 +344,11 @@ button.program-row:focus-visible {
   text-wrap: balance;
 }
 
+/* The line right under the framed note (Seating Begins' "Ceremony begins promptly at 5pm") stays upright. */
+.program-panel-body .program-notice + .program-detail-text {
+  font-style: normal;
+}
+
 .program-detail-heading {
   align-items: center;
   color: var(--program-accent);
@@ -390,7 +395,6 @@ button.program-row:focus-visible {
 }
 
 .program-notice-body {
-  font-style: italic;
   line-height: 1.45;
   margin: 0.45rem 0 0;
 }
