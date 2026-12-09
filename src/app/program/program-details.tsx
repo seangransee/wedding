@@ -3,10 +3,10 @@ import type { ProgramDetail, ProgramListItem } from "@/lib/program";
 
 type ListDetail = Extract<ProgramDetail, { type: "list" }>;
 
-/** `*italic*` spans and `[label](/path)` links in a details line. */
+/** `*italic*` spans and `[label](/path)` links (also inside italics) in a details line. */
 function inline(text: string): ReactNode {
   return text.split(/(\*[^*]+\*|\[[^\]]+\]\([^)\s]+\))/).map((part, index) => {
-    if (/^\*[^*]+\*$/.test(part)) return <em key={index}>{part.slice(1, -1)}</em>;
+    if (/^\*[^*]+\*$/.test(part)) return <em key={index}>{inline(part.slice(1, -1))}</em>;
     const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
     if (link) {
       return (
