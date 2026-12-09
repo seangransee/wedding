@@ -150,20 +150,21 @@ html:has(.program-page),
 
 .program-item {
   border-top: 1px solid var(--program-rule);
-  transition: opacity 0.3s ease;
 }
 
 .program-item:first-child {
   border-top: 0;
 }
 
-.program-item[data-state="past"] {
-  opacity: 0.55;
-}
-
 .program-item-heading {
   font: inherit;
   margin: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* Earlier events fade their time and title only; opened details stay full strength. */
+.program-item[data-state="past"] .program-item-heading {
+  opacity: 0.55;
 }
 
 .program-row {
