@@ -85,14 +85,16 @@ function ScheduleEventCard({ event }: { event: ScheduleEventWithCalendar }) {
 }
 
 // Wedding party invitations (see wedding-party-invitations.ts) name who each event is for:
-// the member alone ("Alec only") on the rehearsal and the groomsmen's Saturday events, and the
+// the member alone ("Alec only") on the rehearsal, "Groomsmen only" on the groomsmen's Saturday events, and the
 // whole party ("Alec and Maria") on the welcome party and the ceremony, each as the first detail line under the
 // title. Other rehearsal invitations (family, officiant) get no extra line.
 // Events that name everyone on the invitation.
 const PARTY_EVENT_TITLES = new Set(["Welcome Party", "Ceremony & Reception"]);
-// Events that name the wedding party member alone: the rehearsal plus the groomsmen's Saturday events.
-const MEMBER_ONLY_EVENT_TITLES = new Set([
-  "Wedding Rehearsal",
+// Events that name the wedding party member alone.
+const MEMBER_ONLY_EVENT_TITLES = new Set(["Wedding Rehearsal"]);
+// The groomsmen's own Saturday events (only on their invitations), which say "Groomsmen only".
+const GROOMSMEN_ONLY_DETAIL = "Groomsmen only";
+const GROOMSMEN_EVENT_TITLES = new Set([
   "Breakfast",
   "Stupid Activity",
   "Getting dressed and photos",
@@ -172,6 +174,10 @@ export function ScheduleSection({
   ]).map((day) => ({
     ...day,
     events: day.events.map((event) => {
+      if (isGroomsman && GROOMSMEN_EVENT_TITLES.has(event.title)) {
+        return { ...event, details: [GROOMSMEN_ONLY_DETAIL, ...event.details] };
+      }
+
       if (weddingParty && MEMBER_ONLY_EVENT_TITLES.has(event.title)) {
         return { ...event, details: [weddingParty.only, ...event.details] };
       }
