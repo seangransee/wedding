@@ -2,7 +2,7 @@
 
 ### Getting dressed and photos
 
-10:00 am
+10:00 – 11:00 am
 
 There will be sandwiches or some shit like that on the bus starting at 12pm.
 

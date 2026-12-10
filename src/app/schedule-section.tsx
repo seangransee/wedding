@@ -96,6 +96,8 @@ const MEMBER_ONLY_EVENT_TITLES = new Set([
   "Breakfast",
   "Stupid Activity",
   "Getting dressed and photos",
+  "Pick up Jimmy John's",
+  "Photos around the city",
 ]);
 
 // Shown under the ceremony's dress code line for invitations with the admin's Giard flag.
@@ -161,6 +163,8 @@ export function ScheduleSection({
             { fileName: "schedule-breakfast.md" },
             { fileName: "schedule-surprise-activity.md" },
             { fileName: "schedule-getting-dressed.md" },
+            { fileName: "schedule-jimmy-johns.md" },
+            { fileName: "schedule-city-photos.md" },
           ]
         : []),
       { fileName: "schedule.md", calendarHref: getWeddingCalendarUrl({ websiteUrl }) },
