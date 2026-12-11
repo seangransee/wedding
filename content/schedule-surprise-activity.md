@@ -8,5 +8,5 @@ Mildly blasphemous
 
 Wear normal clothes. Bring tux in bag.
 
-- Sean's room at [The Blackstone Hotel](https://maps.app.goo.gl/UKgUKENz1W4efCC7A)
+- Sean's room (609) at [The Blackstone Hotel](https://maps.app.goo.gl/UKgUKENz1W4efCC7A)
 - 636 S. Michigan Ave

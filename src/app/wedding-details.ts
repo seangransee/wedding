@@ -68,7 +68,7 @@ export function getShowerbagCalendarUrl({
     ctz: "America/Chicago",
     location:
       "The Blackstone, Autograph Collection, 636 South Michigan Avenue, Chicago, IL 60605, USA",
-    details: `Showerbag at The Blackstone Hotel\n\n${websiteUrl}`,
+    details: `Showerbag in room 609 at The Blackstone Hotel\n\n${websiteUrl}`,
   });
 
   params.append("sprop", `website:${websiteUrl}`);
