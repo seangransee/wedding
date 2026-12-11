@@ -17,7 +17,7 @@ const PROGRAM_LINK_END = programMomentAt(PROGRAM_LINK_UNTIL_MINUTES).getTime();
 const MAX_TIMEOUT = 2 ** 31 - 1;
 
 /**
- * A "View the program" card at the top of the sticky nav from 4:45 pm until midnight on the wedding day, styled like
+ * A "View the program" card at the top of the sticky nav from 4:30 pm until midnight on the wedding day, styled like
  * the program itself, and always in a browser that has opened /program as a guest (`hasVisitedProgram`). Checked on
  * the client so cached pages show and hide it on time; it renders nothing on the server and outside that window.
  */
