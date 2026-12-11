@@ -108,8 +108,9 @@ export function weddingPartyRoles(members: { name: string; title: string }[]): P
 }
 
 /**
- * Append `next` to `items`, except that an entry with the same role and names as an earlier one replaces it in place
- * (e.g. program.md's "Ring Bearer: Nala {paw}" adds the paw to the wedding party's Ring Bearer instead of repeating it).
+ * Append `next` to `items`. An entry with the same role and names as an earlier one replaces it and moves to its own
+ * place in `next`, so the list after `{wedding-party}` can both restyle a member (program.md's "Ring Bearer: Nala {paw}"
+ * adds the paw instead of repeating her) and reorder them (the children under the groomsmen and bridesmaids).
  */
 function mergeListItems(items: ProgramListItem[], next: ProgramListItem[]): ProgramListItem[] {
   const merged = [...items];
@@ -117,8 +118,8 @@ function mergeListItems(items: ProgramListItem[], next: ProgramListItem[]): Prog
     const index = merged.findIndex(
       (existing) => existing.label === item.label && existing.names.join("\n") === item.names.join("\n"),
     );
-    if (index >= 0 && item.label) merged[index] = item;
-    else merged.push(item);
+    if (index >= 0 && item.label) merged.splice(index, 1);
+    merged.push(item);
   }
   return merged;
 }

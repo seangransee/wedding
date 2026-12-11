@@ -15,7 +15,10 @@ Ceremony begins promptly at 5pm. While you're waiting, [meet the wedding party](
 
 {wedding-party}
 
+- Ring Bearer Minder: Cole Fleener
+- Junior Bridesmaid: Raelynn Fleener
 - Ring Bearer: Nala {paw}
+- Flower Girl: Dylan Fleener
 
 #### Readings
 

@@ -199,7 +199,7 @@ test("parseProgram builds headings, merged role lists and notices", () => {
     roles.items.map((item) => item.label),
     ["Best Man", "Ring Bearer"],
   );
-  // A role already in the wedding party is replaced in place (picking up the paw), not repeated.
+  // A role already in the wedding party is replaced (picking up the paw), not repeated, and moves to where it's listed.
   const [withNala] = parseProgram("### C\n5:00 pm\n\n{wedding-party}\n\n- Ring Bearer: Nala {paw}\n", {
     weddingParty: weddingPartyRoles([
       { name: "Andrew", title: "Best Man" },
@@ -213,8 +213,8 @@ test("parseProgram builds headings, merged role lists and notices", () => {
     merged.items.map((item) => [item.label, item.names, item.paw]),
     [
       ["Best Man", ["Andrew"], false],
-      ["Ring Bearer", ["Nala"], true],
       ["Ring Bearer Minder", ["Cole"], false],
+      ["Ring Bearer", ["Nala"], true],
     ],
   );
   const [columns] = parseProgram("### C\n5:00 pm\n\nLeft\n- Ann — Aunt\n\nRight\n- Bob — Uncle\n");
