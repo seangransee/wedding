@@ -102,4 +102,4 @@ Second set
 
 ### Afterparty
 12:00 am
-Presidential Suite (room 1015)
+Presidential Suite - room 1015

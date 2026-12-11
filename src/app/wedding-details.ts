@@ -50,7 +50,7 @@ export function getAfterpartyCalendarUrl({
     ctz: "America/Chicago",
     location:
       "The Blackstone, Autograph Collection, 636 South Michigan Avenue, Chicago, IL 60605, USA",
-    details: `Afterparty in the Presidential Suite (room 1015) at The Blackstone Hotel\n\n${websiteUrl}`,
+    details: `Afterparty in the Presidential Suite, room 1015, at The Blackstone Hotel\n\n${websiteUrl}`,
   });
 
   params.append("sprop", `website:${websiteUrl}`);

@@ -4,6 +4,6 @@
 
 12:00 am
 
-- Presidential Suite (room 1015)
+- Presidential Suite - room 1015
 - [The Blackstone Hotel](https://maps.app.goo.gl/UKgUKENz1W4efCC7A)
 - 636 S. Michigan Ave
