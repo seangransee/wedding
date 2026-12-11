@@ -40,6 +40,24 @@ export function getWelcomePartyCalendarUrl({
   return `https://www.google.com/calendar/render?${params.toString()}`;
 }
 
+export function getAfterpartyCalendarUrl({
+  websiteUrl = WEDDING_WEBSITE_URL,
+}: Pick<WeddingCalendarUrlOptions, "websiteUrl"> = {}) {
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: "Afterparty – Sean & Lexi's Wedding",
+    dates: "20261213T000000/20261213T020000",
+    ctz: "America/Chicago",
+    location:
+      "The Blackstone, Autograph Collection, 636 South Michigan Avenue, Chicago, IL 60605, USA",
+    details: `Afterparty in the Presidential Suite (room 1015) at The Blackstone Hotel\n\n${websiteUrl}`,
+  });
+
+  params.append("sprop", `website:${websiteUrl}`);
+
+  return `https://www.google.com/calendar/render?${params.toString()}`;
+}
+
 export function getRehearsalCalendarUrl({
   websiteUrl = WEDDING_WEBSITE_URL,
 }: Pick<WeddingCalendarUrlOptions, "websiteUrl"> = {}) {

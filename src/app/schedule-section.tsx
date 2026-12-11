@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { CalendarPlus } from "lucide-react";
 import { InlineMarkdown, readScheduleDay, type ScheduleEvent } from "./markdown-content";
 import {
+  getAfterpartyCalendarUrl,
   getRehearsalCalendarUrl,
   getShowerbagCalendarUrl,
   getWeddingCalendarUrl,
@@ -170,6 +171,8 @@ export function ScheduleSection({
           ]
         : []),
       { fileName: "schedule.md", calendarHref: getWeddingCalendarUrl({ websiteUrl }) },
+      // Midnight, after the reception, but still listed under Saturday.
+      { fileName: "schedule-afterparty.md", calendarHref: getAfterpartyCalendarUrl({ websiteUrl }) },
     ],
   ]).map((day) => ({
     ...day,
