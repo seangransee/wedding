@@ -38,6 +38,8 @@ Lexi's Loved Ones
 - Mary Kate Krippenstaple — Family friend
 - Langdon Lorimer — Brother
 
+You might think the hands on our welcome sign are random, but they actually belong to Lexi's grandparents. They were married for 72 years before her grandpa passed away. Their marriage wasn't perfect, because neither of them was, but they loved each other and stayed together through it all. That's what we hope for too. To grow old together and share an amazing life.
+
 ### Cocktail Hour
 5:30 pm
 
