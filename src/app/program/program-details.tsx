@@ -3,9 +3,22 @@ import type { ProgramDetail, ProgramListItem } from "@/lib/program";
 
 type ListDetail = Extract<ProgramDetail, { type: "list" }>;
 
-/** `*italic*` spans and `[label](/path)` links (also inside italics) in a details line. */
+/**
+ * `*italic*` spans, `[label](/path)` links (also inside italics), and `{xi}` (a small pink 囍 used like a footnote
+ * asterisk) in a details line.
+ */
 function inline(text: string): ReactNode {
-  return text.split(/(\*[^*]+\*|\[[^\]]+\]\([^)\s]+\))/).map((part, index) => {
+  const parts = text.split(/(\*[^*]+\*|\[[^\]]+\]\([^)\s]+\)|\s*\{xi\}\s*)/);
+  return parts.map((part, index) => {
+    if (/^\s*\{xi\}\s*$/.test(part)) {
+      // Spacing comes from CSS: a gap before it after a name, or after it when it opens a paragraph.
+      const leading = index === 0 || (index === 1 && parts[0] === "");
+      return (
+        <sup key={index} className={leading ? "program-xi program-xi-leading" : "program-xi"} aria-hidden="true">
+          囍
+        </sup>
+      );
+    }
     if (/^\*[^*]+\*$/.test(part)) return <em key={index}>{inline(part.slice(1, -1))}</em>;
     const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
     if (link) {

@@ -601,6 +601,21 @@ button.program-row:focus-visible {
   width: 0.75em;
 }
 
+/* {xi}: a small pink 囍 used like a footnote asterisk (Lexi's grandparents and their note). */
+.program-xi {
+  color: var(--program-accent);
+  font-size: 0.55em;
+  font-style: normal;
+  line-height: 0;
+  margin-left: 0.2em;
+  vertical-align: 0.75em;
+}
+
+.program-xi-leading {
+  margin-left: 0;
+  margin-right: 0.3em;
+}
+
 .program-photo {
   /* Each photo keeps its own shape (they're loaded eagerly, so a panel opens at its final height). */
   display: block;
