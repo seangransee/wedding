@@ -2,9 +2,6 @@ import { Fragment } from "react";
 import { CalendarPlus } from "lucide-react";
 import { InlineMarkdown, readScheduleDay, type ScheduleEvent } from "./markdown-content";
 import {
-  getAfterpartyCalendarUrl,
-  getRehearsalCalendarUrl,
-  getShowerbagCalendarUrl,
   getWeddingCalendarUrl,
   getWelcomePartyCalendarUrl,
 } from "./wedding-details";
@@ -16,7 +13,7 @@ type ScheduleSource = {
   calendarHref?: string;
 };
 
-// `footnote` is small print under the Add to calendar pill (the Showerbag guest list).
+// `footnote` is small print at the bottom of the card (the Showerbag guest list).
 type ScheduleEventWithCalendar = ScheduleEvent & { calendarHref?: string; footnote?: string };
 
 // Each schedule file holds one day; files for the same day merge under one date heading.
@@ -108,7 +105,7 @@ const GIARD_EVENT_TITLE = "Ceremony & Reception";
 const GIARD_DETAIL = "BYO Giard";
 
 // The Showerbag card adds a "<first name> only" line for invitations with more than one
-// guest, then a "Drinking optional. Nudity required." line, and lists everyone on the admin's Showerbag list in small print under the calendar link.
+// guest, then a "Drinking optional. Nudity required." line, and lists everyone on the admin's Showerbag list in small print at the bottom of the card.
 export type ShowerbagSchedule = {
   invitees: string[];
   onlyLabel: string | null;
@@ -150,13 +147,13 @@ export function ScheduleSection({
   const days = buildScheduleDays([
     [
       ...(showRehearsal
-        ? [{ fileName: "schedule-rehearsal.md", calendarHref: getRehearsalCalendarUrl({ websiteUrl }) }]
+        ? [{ fileName: "schedule-rehearsal.md" }]
         : []),
       ...(showFridayWelcome
         ? [{ fileName: "schedule-friday.md", calendarHref: getWelcomePartyCalendarUrl({ websiteUrl }) }]
         : []),
       ...(showerbag
-        ? [{ fileName: "schedule-showerbag.md", calendarHref: getShowerbagCalendarUrl({ websiteUrl }) }]
+        ? [{ fileName: "schedule-showerbag.md" }]
         : []),
     ],
     [
@@ -172,7 +169,7 @@ export function ScheduleSection({
         : []),
       { fileName: "schedule.md", calendarHref: getWeddingCalendarUrl({ websiteUrl }) },
       // Midnight, after the reception, but still listed under Saturday.
-      { fileName: "schedule-afterparty.md", calendarHref: getAfterpartyCalendarUrl({ websiteUrl }) },
+      { fileName: "schedule-afterparty.md" },
     ],
   ]).map((day) => ({
     ...day,
