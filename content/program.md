@@ -89,6 +89,10 @@ First set
 ### Intermission & Tacos
 10:00 pm
 
+#### Music
+
+A sampling of songs Sean and Lexi have grown fond of from places they've visited together. See if you can guess which country each song is from.
+
 #### Late Night Taco Bar
 
 - Slow-Roasted Pork Shoulder — Corn & flour tortillas
