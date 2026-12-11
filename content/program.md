@@ -11,7 +11,7 @@ Ceremony begins promptly at 5pm. While you're waiting, [meet the wedding party](
 - Father of the Bride: Michael Lorimer
 - Mother of the Bride: Kathy Lorimer
 
-#### The Wedding Party
+#### Wedding Party
 
 {wedding-party}
 
