@@ -345,8 +345,10 @@ button.program-row:focus-visible {
   text-wrap: balance;
 }
 
-/* The line right under the framed note (Seating Begins' "Ceremony begins promptly at 5pm") stays upright. */
-.program-panel-body .program-notice + .program-detail-text {
+/* The line right under the framed note (Seating Begins' "Ceremony begins promptly at 5pm") stays upright, and so does
+   text directly under a subheading (Intermission's Music note). */
+.program-panel-body .program-notice + .program-detail-text,
+.program-panel-body .program-detail-heading + .program-detail-text {
   font-style: normal;
 }
 
