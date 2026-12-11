@@ -99,7 +99,8 @@ test("currentProgramIndex follows Chicago time on the wedding day", () => {
   assert.equal(currentProgramIndex(items, new Date("2026-12-12T22:30:00Z")), 0); // 4:30 pm
   assert.equal(currentProgramIndex(items, new Date("2026-12-12T23:10:00Z")), 1); // 5:10 pm
   assert.equal(currentProgramIndex(items, new Date("2026-12-13T05:58:00Z")), 2); // 11:58 pm
-  assert.equal(currentProgramIndex(items, new Date("2026-12-13T06:00:00Z")), -1); // midnight: over
+  assert.equal(currentProgramIndex(items, new Date("2026-12-13T06:00:00Z")), 2); // midnight: still the last event
+  assert.equal(currentProgramIndex(items, new Date("2026-12-13T08:00:00Z")), -1); // 2 am: over
   assert.equal(currentProgramIndex(items, new Date("2026-12-11T23:10:00Z")), -1); // the day before
   assert.equal(programMinutes(new Date("2026-12-13T07:00:00Z")), 25 * 60); // 1 am that night
 });

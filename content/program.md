@@ -99,3 +99,7 @@ First set
 Second set
 
 ![Rod Tuffcurls & The Bench Press](/program/rod-tuffcurls-set-2.webp)
+
+### Afterparty
+12:00 am
+Presidential Suite (room 1015)

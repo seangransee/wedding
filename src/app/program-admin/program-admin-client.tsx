@@ -15,9 +15,9 @@ import { ProgramSheet } from "../program/program-sheet";
 import { ProgramTimeline } from "../program/program-timeline";
 import { resetUnpluggedAcknowledgement } from "../program/unplugged-notice";
 
-// The scrubber's range on Dec 12, in minutes after midnight: 4:00 pm to 12:30 am.
+// The scrubber's range on Dec 12, in minutes after midnight: 4:00 pm to 2:30 am.
 const START = 16 * 60;
-const END = 24 * 60 + 30;
+const END = 26 * 60 + 30;
 const STEP = 5;
 
 export function ProgramAdminClient({

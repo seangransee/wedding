@@ -55,9 +55,9 @@ const IMAGE_PATTERN = /^!\[([^\]]*)\]\(\s*(\S+?)\s*\)$/;
 const LINK_PATTERN = /^\[([^\]]+)\]\(\s*(\S+?)\s*\)$/;
 const MARKER_TOKEN = /\s*\{(?:paw|veg|beef|fish)\}\s*/g;
 
-/** The wedding day in Chicago, and when the evening ends (midnight). */
+/** The wedding day in Chicago, and when the evening ends (2 am, after the midnight afterparty). */
 export const PROGRAM_DATE = "2026-12-12";
-export const PROGRAM_END_MINUTES = 24 * 60;
+export const PROGRAM_END_MINUTES = 26 * 60;
 const PROGRAM_TIME_ZONE = "America/Chicago";
 
 const TIME_PATTERN = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i;
